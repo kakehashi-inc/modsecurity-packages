@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [ubuntu-apache, ubuntu-nginx, almalinux9-apache, amazonlinux2023-apache]
+        target: [ubuntu-apache, ubuntu-nginx, almalinux9-apache, almalinux9-nginx, amazonlinux2023-apache, amazonlinux2023-nginx]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -119,6 +119,7 @@ jobs:
           path: |
             work/regression/${{ matrix.target }}.txt
             work/regression/${{ matrix.target }}.json
+            work/regression/${{ matrix.target }}.log
             work/regression/logs-${{ matrix.target }}
           retention-days: 30
 

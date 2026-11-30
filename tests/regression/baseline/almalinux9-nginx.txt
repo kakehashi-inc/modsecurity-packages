@@ -1,0 +1,8 @@
+# Known mismatches of the CRS regression tests on AlmaLinux 9 nginx (libmodsecurity and the connector),
+# after applying the official overrides file.
+# Format: <test-id>  # reason
+920430-6  # not run (see tests/regression/exclude/almalinux9-nginx.txt): nginx 1.20.1 answers as HTTP/0.9
+920430-7  # not run (see tests/regression/exclude/almalinux9-nginx.txt): nginx 1.20.1 answers as HTTP/0.9
+920430-10  # not run (see tests/regression/exclude/almalinux9-nginx.txt): nginx 1.20.1 answers as HTTP/0.9
+920100-4  # nginx 1.20.1 rejects "CONNECT 1.2.3.4:80" with 400 before CRS runs; the override expects 405 (nginx 1.30.3 and later)
+920181-1  # nginx 1.20.1 accepts a request with both Content-Length and Transfer-Encoding: chunked (200); the override expects 400 (later nginx)

@@ -1,0 +1,6 @@
+# Tests that are not run on AlmaLinux 9 nginx because they stop the go-ftw run.
+# Each test listed here must also be listed in the baseline.
+# Format: <test-id>  # reason
+920430-6  # nginx 1.20.1 answers "GET / 1.1" as an HTTP/0.9 request without a status line, which go-ftw cannot read
+920430-7  # nginx 1.20.1 answers this malformed request line as an HTTP/0.9 request without a status line, which go-ftw cannot read
+920430-10  # nginx 1.20.1 answers this malformed request line as an HTTP/0.9 request without a status line, which go-ftw cannot read

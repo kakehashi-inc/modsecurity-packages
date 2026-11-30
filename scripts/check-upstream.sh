@@ -111,14 +111,32 @@ if [ "$CRS_CHANGED" = true ]; then
     fi
 fi
 
-# The connector is built against libmodsecurity and the Ubuntu nginx ABI, so
+# The connector is built against libmodsecurity and the nginx of each OS, so
 # it gets a new build number when either changes and its own version does not.
+abi_changed=false
 abi=$(docker run --rm "$IMAGE_UBUNTU" bash -c \
     'apt-get update -qq >/dev/null 2>&1 && apt-cache show "nginx=$(apt-cache policy nginx | awk "/Candidate:/{print \$2}")"' \
     | grep -oE 'nginx-abi-[0-9.]+-[0-9]+' | head -1 || true)
 if [ -n "$abi" ] && [ "$abi" != "$UBUNTU_NGINX_ABI" ]; then
     set_var UBUNTU_NGINX_ABI "$abi"
     echo "UBUNTU_NGINX_ABI: $UBUNTU_NGINX_ABI -> $abi"
+    abi_changed=true
+fi
+for target in ALMA9:"$IMAGE_ALMA" AL2023:"$IMAGE_AL2023"; do
+    var=${target%%:*}_NGINX_ABI image=${target#*:}
+    # shellcheck disable=SC2046
+    abi=$(docker run --rm $(ca_mount_args) "$image" bash -c \
+        'if [ "${EXTRA_PROXY_CA:-}" = 1 ]; then update-ca-trust; fi
+         dnf -q repoquery --provides nginx-core nginx 2>/dev/null' \
+        | sed -n 's/^nginx(abi) = //p' | sort -V | tail -1 || true)
+    current=$(grep "^$var=" "$ENV" | cut -d= -f2)
+    if [ -n "$abi" ] && [ "$abi" != "$current" ]; then
+        set_var "$var" "$abi"
+        echo "$var: $current -> $abi"
+        abi_changed=true
+    fi
+done
+if [ "$abi_changed" = true ]; then
     changed=true
     if [ "$CONNECTOR_CHANGED" = false ]; then MODSEC3_CHANGED=true; fi
 fi

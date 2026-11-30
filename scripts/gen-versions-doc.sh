@@ -27,13 +27,25 @@ cat > "$TMP" <<DOC
 |---|---|---|
 | AlmaLinux 9 | \`mod_security\`、\`mod_security-mlogc\` | $MODSEC2_VERSION-$(rpm_release "$MODSEC2_BUILD").el9 |
 | Amazon Linux 2023 | \`mod_security\`、\`mod_security-mlogc\` | $MODSEC2_VERSION-$(rpm_release "$MODSEC2_BUILD").amzn2023 |
-| AlmaLinux 9、Amazon Linux 2023 | \`mod_security_crs\` | $CRS_VERSION-$(rpm_release "$CRS_BUILD") |
+| AlmaLinux 9 | \`libmodsecurity\`、\`libmodsecurity-devel\`、\`libmodsecurity-static\` | $MODSEC3_VERSION-$(rpm_release "$MODSEC3_BUILD").el9 |
+| Amazon Linux 2023 | \`libmodsecurity\`、\`libmodsecurity-devel\`、\`libmodsecurity-static\` | $MODSEC3_VERSION-$(rpm_release "$MODSEC3_BUILD").amzn2023 |
+| AlmaLinux 9 | \`nginx-mod-modsecurity\` | $CONNECTOR_VERSION-$(rpm_release "$CONNECTOR_BUILD").el9 |
+| Amazon Linux 2023 | \`nginx-mod-modsecurity\` | $CONNECTOR_VERSION-$(rpm_release "$CONNECTOR_BUILD").amzn2023 |
+| AlmaLinux 9、Amazon Linux 2023 | \`mod_security_crs\`、\`mod_security_crs-nginx\` | $CRS_VERSION-$(rpm_release "$CRS_BUILD") |
 | Ubuntu 24.04 | \`libapache2-mod-security2\` | $(deb_version "$MODSEC2_VERSION" "$MODSEC2_BUILD") |
 | Ubuntu 24.04 | \`libmodsecurity3t64\`、\`libmodsecurity-dev\` | $(deb_version "$MODSEC3_VERSION" "$MODSEC3_BUILD") |
 | Ubuntu 24.04 | \`libnginx-mod-http-modsecurity\` | $(deb_version "$CONNECTOR_VERSION" "$CONNECTOR_BUILD") |
 | Ubuntu 24.04 | \`modsecurity-crs\` | $(deb_version "$CRS_VERSION" "$CRS_BUILD") |
 
-Ubuntu 24.04 のコネクタは \`$UBUNTU_NGINX_ABI\` に依存します。
+## nginx の版への依存
+
+nginx 用コネクタは、各 OS の nginx に合わせてビルドし、次の値に依存します。
+
+| OS | 依存 |
+|---|---|
+| Ubuntu 24.04 | \`$UBUNTU_NGINX_ABI\` |
+| AlmaLinux 9 | \`nginx(abi) = $ALMA9_NGINX_ABI\` |
+| Amazon Linux 2023 | \`nginx(abi) = $AL2023_NGINX_ABI\` |
 DOC
 if [ "${1:-}" = --check ]; then
     if ! cmp -s "$TMP" "$OUT"; then

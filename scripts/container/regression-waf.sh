@@ -47,6 +47,17 @@ ubuntu)
     ;;
 almalinux9|amazonlinux2023)
     cp "/site/config/modsecurity-packages-$OS.repo" /etc/yum.repos.d/modsecurity-packages.repo
+    if [ "$SERVER" = nginx ]; then
+        dnf -y -q install nginx nginx-mod-modsecurity mod_security_crs-nginx >/dev/null
+        cp "$T/engine.conf" /etc/nginx/modsecurity-engine.conf
+        crs_setup_for_tests /etc/nginx/modsecurity_crs/crs-setup.conf
+        printf 'Include /etc/nginx/modsecurity-engine.conf\nInclude /usr/share/mod_security_crs-nginx/owasp-crs.load\n' > /etc/nginx/modsecurity-regression.conf
+        # Test containers have no IPv6; the default server is not used.
+        sed -i '/listen\s\+\[::\]:80/d' /etc/nginx/nginx.conf
+        cp "$T/nginx-site.conf" /etc/nginx/conf.d/regression.conf
+        nginx -t
+        exec nginx -g 'daemon off;'
+    fi
     dnf -y -q install httpd mod_security mod_security_crs >/dev/null
     {
         cat "$T/engine.conf"

@@ -3,7 +3,8 @@
 # official CI (TST-6, TST-7).
 #
 # Usage: ./scripts/regression-test.sh <target> [work-directory]
-#   target: ubuntu-apache | ubuntu-nginx | almalinux9-apache | amazonlinux2023-apache
+#   target: ubuntu-apache | ubuntu-nginx | almalinux9-apache | almalinux9-nginx
+#           | amazonlinux2023-apache | amazonlinux2023-nginx
 #
 # The packages are installed from the signed test site in <work>/site.
 # go-ftw is downloaded from its release and verified against versions.env.
@@ -89,16 +90,35 @@ done
 sleep 5
 
 "$FTW" check -d "$CRS/tests/regression/tests"
+
+# Tests that stop the whole go-ftw run on this target (for example because
+# the web server answers in a form go-ftw cannot read) are listed in
+# tests/regression/exclude/<target>.txt. They are not run and are reported
+# as known mismatches.
+EXCLUDE_FILE=$ROOT/tests/regression/exclude/$TARGET.txt
+EXCLUDED=$OUT/$TARGET.excluded
+{ [ -f "$EXCLUDE_FILE" ] && grep -vE '^[[:space:]]*(#|$)' "$EXCLUDE_FILE" || true; } | awk '{print $1}' | sort -u > "$EXCLUDED"
+FTW_ARGS=()
+if [ -s "$EXCLUDED" ]; then
+    FTW_ARGS+=(--exclude "^($(paste -sd'|' "$EXCLUDED"))\$")
+    echo "excluded from the run: $(paste -sd' ' "$EXCLUDED")"
+fi
+
 RESULT=$OUT/$TARGET.log
 set +e
 "$FTW" run -d "$CRS/tests/regression/tests" \
     --log-file "$LOGS/error.log" \
     --overrides "$CRS/tests/regression/$OVERRIDES-overrides.yaml" \
+    "${FTW_ARGS[@]}" \
     --show-failures-only -o json > "$OUT/$TARGET.json" 2> "$RESULT"
 rc=$?
 set -e
-python3 "$ROOT/scripts/lib/ftw-failures.py" "$OUT/$TARGET.json" > "$OUT/$TARGET.txt"
-echo "ftw exit code: $rc, failures: $(wc -l < "$OUT/$TARGET.txt")"
+if ! python3 "$ROOT/scripts/lib/ftw-failures.py" "$OUT/$TARGET.json" > "$OUT/$TARGET.failed"; then
+    tail -20 "$RESULT"
+    exit 1
+fi
+sort -u "$OUT/$TARGET.failed" "$EXCLUDED" > "$OUT/$TARGET.txt"
+echo "ftw exit code: $rc, failures: $(wc -l < "$OUT/$TARGET.failed"), excluded: $(wc -l < "$EXCLUDED")"
 
 BASE=$ROOT/tests/regression/baseline/$TARGET.txt
 if [ ! -f "$BASE" ]; then
