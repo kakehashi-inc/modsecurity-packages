@@ -93,7 +93,9 @@
   - `modsecurity`（v3）: Apache-2.0
   - `libnginx-mod-http-modsecurity`: Apache
   - `modsecurity-crs`: **GPL-2**
-- CRS の deb は GPL-2 の定義を土台にすると、その部分は GPL-2 になる。Ubuntu 24.04 の `modsecurity-crs` は 3.3.5 用で、4.x とは配置も大きく異なるため、土台にする利点も小さい
+- CRS の deb も PKG-3 のとおり Ubuntu の `modsecurity-crs` を土台にする。PKG-4 と DOC-4 のため、配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/owasp-crs.load`）を保つ必要がある
+- 4.25.2 向けの変更点: `plugins/` の追加（PKG-11）、nginx 用の `Include` だけの読み込みファイルの追加（PKG-10）、`IncludeOptional` を含む `owasp-crs.load` の見直し、最小構成版に無い `util/` と `fix_paths` パッチの除外
+- 土台にした `debian/` の定義ファイルは GPL-2 のままとなる。CRS のルール本体は Apache-2.0 のまま。元の `debian/copyright` を保持し、該当部分が GPL-2 であることを明記する（DOC-10）
 
 ### GitHub Pages
 
@@ -122,7 +124,8 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 - H-7: ライセンスの扱い、Pages の利用可否（依頼者の判断）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
 - `mod_security-mlogc` を配信に含めるか（依頼者の判断）
-- CRS の deb の土台（GPL-2 の Ubuntu 定義を使うか、使わずに新規で書くか）（依頼者の判断）
+- GPL-2 の定義ファイル（CRS の deb の土台）をリポジトリに含め、ライセンスが混在してよいか（依頼者の判断、H-7）
+- CRS の deb を、Ubuntu の定義の中身を踏襲しつつ rpm と共通のビルド手順で作る方式でよいか（PKG-8、フェーズ2で確認）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
 ## 準備用スクリプトの案
