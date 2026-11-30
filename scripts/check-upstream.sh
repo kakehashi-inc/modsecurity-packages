@@ -1,0 +1,112 @@
+#!/bin/bash
+# Detect new upstream releases and Ubuntu nginx ABI changes (CI-1) and update
+# versions.env and docs/versions.md (CI-2, STD-4).
+#
+# Tracked lines: ModSecurity v2 2.9.x, v3 3.0.x, the nginx connector 1.x and
+# CRS 4.25.x (LTS). A new release is accepted only after its signature and
+# SHA-256 have been verified; the verified hash is written to versions.env.
+#
+# Usage: scripts/check-upstream.sh
+# Prints "changed=true" or "changed=false" on the last line.
+set -euo pipefail
+. "$(dirname "$0")/lib/common.sh"
+ENV=$ROOT/versions.env
+TMP=$(mktemp -d)
+GNUPGHOME=$TMP/gnupg
+export GNUPGHOME
+mkdir -m 700 "$GNUPGHOME"
+trap 'rm -rf "$TMP"' EXIT
+gpg --batch --quiet --import "$ROOT/keys/upstream/modsecurity.asc" "$ROOT/keys/upstream/coreruleset.asc" 2>/dev/null
+changed=false
+
+set_var() {
+    sed -i "s|^$1=.*|$1=$2|" "$ENV"
+}
+
+latest_tag() {
+    git ls-remote --tags --refs "https://github.com/$1.git" | awk -F/ '{print $3}' \
+        | grep -E "$2" | sed 's/^v//' | sort -V | tail -1
+}
+
+# Download a release archive, verify signature and hash, print the SHA-256.
+verified_sha256() {
+    local url=$1 fpr=$2 f
+    f=$TMP/$(basename "$url")
+    curl -fsSL --retry 3 -o "$f" "$url" || return 1
+    curl -fsSL --retry 3 -o "$f.asc" "$url.asc" || return 1
+    gpg --batch --status-fd 1 --verify "$f.asc" "$f" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG $fpr " || {
+        echo "signature verification failed: $url" >&2
+        return 1
+    }
+    local sha
+    sha=$(sha256sum "$f" | awk '{print $1}')
+    # Compare with the published .sha256 file by value when it exists.
+    if curl -fsSL --retry 3 -o "$f.sha256" "$url.sha256" 2>/dev/null; then
+        [ "$(awk '{print $1}' "$f.sha256")" = "$sha" ] || { echo "sha256 mismatch: $url" >&2; return 1; }
+    fi
+    echo "$sha"
+}
+
+update() {
+    local prefix=$1 repo=$2 pattern=$3 url_template=$4 fpr=$5
+    local current new url sha
+    current=$(grep "^${prefix}_VERSION=" "$ENV" | cut -d= -f2)
+    new=$(latest_tag "$repo" "$pattern")
+    if [ -z "$new" ] || [ "$new" = "$current" ]; then
+        echo "$prefix: $current (no change)"
+        return 0
+    fi
+    if [ "$(printf '%s\n%s\n' "$current" "$new" | sort -V | tail -1)" != "$new" ]; then
+        echo "$prefix: $current (latest tag $new is older)"
+        return 0
+    fi
+    url=${url_template//@V@/$new}
+    if ! sha=$(verified_sha256 "$url" "$fpr"); then
+        echo "$prefix: $new found but its release files are not available or not valid yet"
+        return 0
+    fi
+    set_var "${prefix}_VERSION" "$new"
+    set_var "${prefix}_SHA256" "$sha"
+    set_var "${prefix}_BUILD" 1
+    echo "$prefix: $current -> $new"
+    changed=true
+    eval "${prefix}_CHANGED=true"
+}
+
+GH=https://github.com
+MODSEC2_CHANGED=false MODSEC3_CHANGED=false CONNECTOR_CHANGED=false CRS_CHANGED=false
+update MODSEC2 owasp-modsecurity/ModSecurity '^v2\.9\.[0-9]+$' \
+    "$GH/owasp-modsecurity/ModSecurity/releases/download/v@V@/modsecurity-v@V@.tar.gz" "$MODSEC_KEY_FPR"
+update MODSEC3 owasp-modsecurity/ModSecurity '^v3\.0\.[0-9]+$' \
+    "$GH/owasp-modsecurity/ModSecurity/releases/download/v@V@/modsecurity-v@V@.tar.gz" "$MODSEC_KEY_FPR"
+update CONNECTOR owasp-modsecurity/ModSecurity-nginx '^v1\.[0-9]+\.[0-9]+$' \
+    "$GH/owasp-modsecurity/ModSecurity-nginx/releases/download/v@V@/ModSecurity-nginx-v@V@.tar.gz" "$MODSEC_KEY_FPR"
+update CRS coreruleset/coreruleset '^v4\.25\.[0-9]+$' \
+    "$GH/coreruleset/coreruleset/releases/download/v@V@/coreruleset-@V@-minimal.tar.gz" "$CRS_KEY_FPR"
+
+if [ "$CRS_CHANGED" = true ]; then
+    v=$(grep '^CRS_VERSION=' "$ENV" | cut -d= -f2)
+    commit=$(git ls-remote "https://github.com/coreruleset/coreruleset.git" "refs/tags/v$v^{}" | awk '{print $1}')
+    [ -n "$commit" ] || commit=$(git ls-remote "https://github.com/coreruleset/coreruleset.git" "refs/tags/v$v" | awk '{print $1}')
+    set_var CRS_TESTS_COMMIT "$commit"
+fi
+
+# The connector is built against libmodsecurity and the Ubuntu nginx ABI, so
+# it gets a new build number when either changes and its own version does not.
+abi=$(docker run --rm "$IMAGE_UBUNTU" bash -c \
+    'apt-get update -qq >/dev/null 2>&1 && apt-cache show "nginx=$(apt-cache policy nginx | awk "/Candidate:/{print \$2}")"' \
+    | grep -oE 'nginx-abi-[0-9.]+-[0-9]+' | head -1 || true)
+if [ -n "$abi" ] && [ "$abi" != "$UBUNTU_NGINX_ABI" ]; then
+    set_var UBUNTU_NGINX_ABI "$abi"
+    echo "UBUNTU_NGINX_ABI: $UBUNTU_NGINX_ABI -> $abi"
+    changed=true
+    if [ "$CONNECTOR_CHANGED" = false ]; then MODSEC3_CHANGED=true; fi
+fi
+if [ "$MODSEC3_CHANGED" = true ] && [ "$CONNECTOR_CHANGED" = false ]; then
+    b=$(grep '^CONNECTOR_BUILD=' "$ENV" | cut -d= -f2)
+    set_var CONNECTOR_BUILD $((b + 1))
+    echo "CONNECTOR_BUILD: $b -> $((b + 1))"
+fi
+
+"$ROOT/scripts/gen-versions-doc.sh"
+echo "changed=$changed"

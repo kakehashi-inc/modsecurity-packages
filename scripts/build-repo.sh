@@ -13,14 +13,17 @@ export WORK
 POOL=$WORK/pool
 rm -rf "$POOL"
 mkdir -p "$POOL/ubuntu" "$POOL/almalinux9" "$POOL/amazonlinux2023"
-cp "$WORK"/out/deb/*.deb "$POOL/ubuntu/" 2>/dev/null || true
-cp "$WORK"/out/rpm-almalinux9/*.rpm "$WORK"/out/rpm-noarch/*.rpm "$POOL/almalinux9/" 2>/dev/null || true
-cp "$WORK"/out/rpm-amazonlinux2023/*.rpm "$WORK"/out/rpm-noarch/*.rpm "$POOL/amazonlinux2023/" 2>/dev/null || true
+# Packages already on the site are kept as they are: a file that is already
+# published is never replaced by a rebuild with the same version. A changed
+# package therefore needs a new build number in versions.env.
 if [ -n "$EXISTING" ] && [ -d "$EXISTING" ]; then
-    cp -n "$EXISTING"/ubuntu/pool/main/*.deb "$POOL/ubuntu/" 2>/dev/null || true
-    cp -n "$EXISTING"/almalinux/9/x86_64/Packages/*.rpm "$POOL/almalinux9/" 2>/dev/null || true
-    cp -n "$EXISTING"/amazonlinux/2023/x86_64/Packages/*.rpm "$POOL/amazonlinux2023/" 2>/dev/null || true
+    cp "$EXISTING"/ubuntu/pool/main/*.deb "$POOL/ubuntu/" 2>/dev/null || true
+    cp "$EXISTING"/almalinux/9/x86_64/Packages/*.rpm "$POOL/almalinux9/" 2>/dev/null || true
+    cp "$EXISTING"/amazonlinux/2023/x86_64/Packages/*.rpm "$POOL/amazonlinux2023/" 2>/dev/null || true
 fi
+cp -n "$WORK"/out/deb/*.deb "$POOL/ubuntu/" 2>/dev/null || true
+cp -n "$WORK"/out/rpm-almalinux9/*.rpm "$WORK"/out/rpm-noarch/*.rpm "$POOL/almalinux9/" 2>/dev/null || true
+cp -n "$WORK"/out/rpm-amazonlinux2023/*.rpm "$WORK"/out/rpm-noarch/*.rpm "$POOL/amazonlinux2023/" 2>/dev/null || true
 
 # shellcheck disable=SC2046
 docker run --rm $(ca_mount_args) \
