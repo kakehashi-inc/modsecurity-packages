@@ -56,7 +56,7 @@
 | 6 | 一致 | ModSecurity: OWASP 公式プロジェクトページ（owasp.org/www-project-modsecurity）に `0B2BA1924065B44691202A2AD286E022149F0F6E` の記載があり、keys.openpgp.org と keyserver.ubuntu.com の鍵とも一致。CRS: coreruleset.org/security.asc の鍵が `36006F0E0BA167832158821138EEACA1AB8A6E72` で、鍵サーバとも一致。どちらも RSA 4096、期限なし |
 | 7 | 方法のみ調査 | 下記「回帰テストの条件」を参照。この仮想マシンでの事前実行は、外部ツールの取得と実行が許可されず行っていない。フェーズ2と3で実施する |
 | 8 | 依頼者の判断待ち | 下記「ライセンス」を参照 |
-| 9 | 依頼者の判断待ち | 下記「GitHub Pages」を参照 |
+| 9 | 支障なし | 自社サーバ向けの配布で商用利用ではないため、規約上の支障はない（依頼者の判断）。詳細は下記「GitHub Pages」 |
 | 10 | 仮定 | Ubuntu 24.04 の配布元では nginx `1.24.0-2ubuntu7.21`、`nginx-abi-1.24.0-1`。実サーバの版は依頼者の確認待ち（OS標準と仮定） |
 
 ### OS側の現行パッケージ
@@ -93,9 +93,7 @@
   - `modsecurity`（v3）: Apache-2.0
   - `libnginx-mod-http-modsecurity`: Apache
   - `modsecurity-crs`: **GPL-2**
-- CRS の deb も PKG-3 のとおり Ubuntu の `modsecurity-crs` を土台にする。PKG-4 と DOC-4 のため、配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/owasp-crs.load`）を保つ必要がある
-- 4.25.2 向けの変更点: `plugins/` の追加（PKG-11）、nginx 用の `Include` だけの読み込みファイルの追加（PKG-10）、`IncludeOptional` を含む `owasp-crs.load` の見直し、最小構成版に無い `util/` と `fix_paths` パッチの除外
-- 土台にした `debian/` の定義ファイルは GPL-2 のままとなる。CRS のルール本体は Apache-2.0 のまま。元の `debian/copyright` を保持し、該当部分が GPL-2 であることを明記する（DOC-10）
+- CRS の deb は、Ubuntu の定義を土台にせず独自に書く案を推奨する。Ubuntu の `debian/` のファイルを写さないため、GPL-2 は関係しない。配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/*.load`）は OS 版と同じにして、PKG-4 と DOC-4 を満たす。PKG-3 の例外となるため、依頼者の判断待ち
 
 ### GitHub Pages
 
@@ -117,15 +115,16 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 5. ビルドとテストのスクリプトは、中継の CA があればコンテナへ渡す（クラウド環境用）。GitHub Actions では不要。BLD-9 の同一スクリプトはこの分岐を持つ
 6. コンテナイメージは公式ミラー（`public.ecr.aws`）から取得し、Docker Hub の取得制限を避ける
 7. 上流の検知（CI-1）は、Actions では REST、クラウド環境では `git ls-remote` を使う。CRS のハッシュは GitHub のアセット digest から取る
-8. RHEL系の `debuginfo`、`debugsource` は配信サイトに置かない（PKG-13）。`mod_security-mlogc` も生成されるが、9章の成果物に無いため配信するか決める必要がある
+8. RHEL系の `debuginfo`、`debugsource` は配信サイトに置かない（PKG-13）
+9. mlogc（監査ログの転送プログラム）は使わない。RHEL系は定義にある `--without mlogc` でビルドし、`mod_security-mlogc` を作らない
 
 ## 未解決事項
 
-- H-7: ライセンスの扱い、Pages の利用可否（依頼者の判断）
+- H-7: ライセンスの扱い（依頼者の判断）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
-- `mod_security-mlogc` を配信に含めるか（依頼者の判断）
-- GPL-2 の定義ファイル（CRS の deb の土台）をリポジトリに含め、ライセンスが混在してよいか（依頼者の判断、H-7）
-- CRS の deb を、Ubuntu の定義の中身を踏襲しつつ rpm と共通のビルド手順で作る方式でよいか（PKG-8、フェーズ2で確認）
+- Ubuntu の `libapache2-mod-security2` に含まれる `/usr/bin/mlogc` を外すか（推奨は外す。依頼者の判断）
+- CRS の deb を PKG-3 の例外として独自に書くか（推奨は独自に書く。依頼者の判断、H-7）
+- 回帰テスト用スクリプト1本を `.claude/settings.json` の許可ルールに加えるか（依頼者の判断）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
 ## 準備用スクリプトの案
