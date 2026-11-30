@@ -1,6 +1,6 @@
 #!/bin/bash
 # nginx install test on AlmaLinux 9 and Amazon Linux 2023
-# (TST-2, TST-3, TST-4, TST-5, TST-9). The signed test site is at /site.
+#. The signed test site is at /site.
 # Usage: test-rhel-nginx.sh <almalinux9|amazonlinux2023> <fresh|upgrade>
 #   upgrade: AlmaLinux 9 only, from the EPEL libmodsecurity and connector.
 set -euo pipefail
@@ -14,7 +14,7 @@ dnf -y -q install nginx procps-ng diffutils findutils >/dev/null
 
 if [ "$MODE" = upgrade ]; then
     [ "$OSID" = almalinux9 ] || fail "upgrade is tested on AlmaLinux 9 only"
-    step "install the EPEL packages first (TST-3)"
+    step "install the EPEL packages first"
     dnf -y -q install epel-release >/dev/null
     dnf -y -q install libmodsecurity nginx-mod-modsecurity >/dev/null
     rpm -q libmodsecurity nginx-mod-modsecurity
@@ -24,7 +24,7 @@ step "register the repository with the temporary key"
 cp "/site/config/modsecurity-packages-$OSID.repo" /etc/yum.repos.d/modsecurity-packages.repo
 rpm --import /site/modsecurity-packages.asc
 
-step "install from the repository with the OS repositories enabled (TST-9)"
+step "install from the repository with the OS repositories enabled"
 if [ "$MODE" = upgrade ]; then
     dnf -y -q distro-sync libmodsecurity nginx-mod-modsecurity >/dev/null
     dnf -y -q install mod_security_crs-nginx >/dev/null
@@ -49,7 +49,7 @@ sed -i '/listen\s\+\[::\]:80/d' /etc/nginx/nginx.conf
 echo ok > /usr/share/nginx/html/index.html
 write_site_files /etc/nginx/modsecurity_crs/plugins
 
-step "configuration check (TST-4)"
+step "configuration check"
 nginx -t
 nginx
 sleep 2

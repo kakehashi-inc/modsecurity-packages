@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generate docs/versions.md from versions.env (STD-4).
+# Generate docs/versions.md from versions.env.
 # Usage: scripts/gen-versions-doc.sh [--check]
 #   --check  fail when docs/versions.md is not up to date
 set -euo pipefail

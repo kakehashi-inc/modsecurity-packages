@@ -1,5 +1,5 @@
 #!/bin/bash
-# Create a throwaway signing key for tests (TST-2). Never used for releases.
+# Create a throwaway signing key for tests. Never used for releases.
 # Usage: scripts/make-test-key.sh <gnupg-home>
 # Prints the key fingerprint.
 set -euo pipefail

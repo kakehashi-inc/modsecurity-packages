@@ -1,6 +1,6 @@
 # 失敗したときの対応
 
-GitHub Actions の実行が失敗したときの確認と対応です（H-17）。失敗の通知は、GitHub が標準で送るもの（メール、GitHub の通知）を使います。
+GitHub Actions の実行が失敗したときの確認と対応です。失敗の通知は、GitHub が標準で送るもの（メール、GitHub の通知）を使います。
 
 ## 1. まず確認すること
 
@@ -27,8 +27,8 @@ GitHub Actions の実行が失敗したときの確認と対応です（H-17）�
 | `install test` | 導入、更新、起動、検知、遮断のどれかが期待と違う | ログで `FAIL:` の行を確認し、エージェントに依頼します |
 | `regression` の `New failures` | 回帰テストで、基準にない不一致が出た | 4章 |
 | `regression` で `web server failed to start` | 設定の読み込みに失敗した | 成果物 `regression-*` のログを確認します |
-| `publish` の `SIGNING_KEY is not set` | 実行環境 `github-pages` にシークレットがない | [signing-key.md](signing-key.md) の3章 |
-| `publish` の署名の失敗 | 鍵の期限切れ、パスフレーズの誤り | [signing-key.md](signing-key.md) の5章 |
+| `publish` の `SIGNING_KEY is not set` | 実行環境 `github-pages` にシークレットがない | [signing-key.md](signing-key.md) の2章 |
+| `publish` の署名の失敗 | 鍵の期限切れ、パスフレーズの誤り | [signing-key.md](signing-key.md) の4章 |
 | `publish` の Pages の失敗 | Pages が有効でない、Source が GitHub Actions でない | Settings の Pages を確認します |
 
 ## 3. 失敗した実行をやり直す
@@ -41,7 +41,7 @@ GitHub Actions の実行が失敗したときの確認と対応です（H-17）�
 
 1. 成果物 `regression-<組み合わせ>` の `<組み合わせ>.txt`（不一致の一覧）と `<組み合わせ>.json`（詳細）を確認します。
 2. 原因がエンジンやパッケージの不具合なら、直すまで公開しません。
-3. 原因が上流の変更による正当な違い（OS の Web サーバの挙動の違いなど）なら、理由を添えて基準に追加することを依頼者が承認し、基準のファイルを更新します（H-9 と同じ扱い）。
+3. 原因が上流の変更による正当な違い（OS の Web サーバの挙動の違いなど）なら、理由を添えて基準に追加することを依頼者が承認し、基準のファイルを更新します。
 
 `Tests that now pass` と表示された項目は、基準から削除できます。
 

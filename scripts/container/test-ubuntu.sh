@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install test on Ubuntu 24.04 (TST-2, TST-3, TST-4, TST-5, TST-9).
+# Install test on Ubuntu 24.04.
 # The signed test site is mounted at /site.
 # Usage: test-ubuntu.sh <apache|nginx> <fresh|upgrade>
 set -euo pipefail
@@ -19,7 +19,7 @@ apt-get update -qq
 apt-get install "${APT_OPTS[@]}" --no-install-recommends "${BASE[@]}" curl ca-certificates >/dev/null
 
 if [ "$MODE" = upgrade ]; then
-    step "install the OS packages first (TST-3)"
+    step "install the OS packages first"
     apt-get install "${APT_OPTS[@]}" --no-install-recommends "${PKGS[@]}" >/dev/null
     dpkg-query -W "${PKGS[@]}"
 fi
@@ -31,7 +31,7 @@ cp /site/config/modsecurity-packages.sources /etc/apt/sources.list.d/
 cp /site/config/modsecurity-packages.pref /etc/apt/preferences.d/
 apt-get update -qq
 
-step "the repository versions are the candidates (TST-9)"
+step "the repository versions are the candidates"
 for p in "${PKGS[@]}"; do
     cand=$(apt-cache policy "$p" | awk '/Candidate:/{print $2}')
     echo "$p candidate $cand"
@@ -54,7 +54,7 @@ if [ "$SERVER" = apache ]; then
     cp /etc/modsecurity/modsecurity.conf-recommended /etc/modsecurity/modsecurity.conf
     grep -q '^SecRuleEngine DetectionOnly' /etc/modsecurity/modsecurity.conf || fail "recommended config is not detection-only"
     a2enmod -q security2 >/dev/null
-    step "configuration check (TST-4)"
+    step "configuration check"
     apache2ctl configtest
     apache2ctl start
     LOG=/var/log/apache2/error.log
@@ -67,7 +67,7 @@ else
     sed -i 's|^\s*root /var/www/html;|\tmodsecurity on;\n\tmodsecurity_rules_file /etc/nginx/modsecurity_includes.conf;\n\troot /var/www/html;|' /etc/nginx/sites-available/default
     # Test containers have no IPv6; this is not part of the package setup.
     sed -i '/listen \[::\]:80/d' /etc/nginx/sites-available/default
-    step "configuration check (TST-4)"
+    step "configuration check"
     nginx -t
     nginx
     # The nginx error log records only "error" and above by default, so the

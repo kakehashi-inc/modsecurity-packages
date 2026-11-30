@@ -1,8 +1,8 @@
-# Detect new upstream releases and Ubuntu nginx ABI changes (CI-1).
+# Detect new upstream releases and changes of the nginx ABI of each OS.
 # On a change, versions.env and docs/versions.md are committed to master and
-# the build workflow is started; it stops at the publish approval (CI-2).
+# the build workflow is started; it stops at the publish approval.
 # Each run re-enables this workflow so that GitHub does not disable the
-# schedule after 60 days without repository activity (CI-5).
+# schedule after 60 days without repository activity.
 name: check-upstream
 
 on:
@@ -43,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build.yml --ref master --repo "$GITHUB_REPOSITORY"
-      - name: Keep the schedule enabled (CI-5)
+      - name: Keep the schedule enabled
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}

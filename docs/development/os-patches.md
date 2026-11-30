@@ -1,6 +1,6 @@
 # OS のパッケージ定義のパッチの確認結果
 
-PKG-3 に従い、土台にした OS のパッケージ定義のパッチを1件ずつ確認した結果です。上流の版を更新したときは、この表を見直します。
+土台にした OS のパッケージ定義のパッチを1件ずつ確認した結果です。上流の版を更新したときは、この表を見直します。
 
 ## mod_security（AlmaLinux 9、Amazon Linux 2023）
 
@@ -33,14 +33,14 @@ AlmaLinux 9 の定義だけにあるパッチ:
 
 | パッチ | 扱い | 理由 |
 |---|---|---|
-| `CVE-2026-21876.patch`、`CVE-2026-33691.patch`（Amazon Linux 2023） | 当てない | ルールは無改変にする（PKG-7）。上流の新しい版で修正済み |
-| `mod_security_crs-early-blocking.patch`、`mod_security_crs-rule-913100-req-scanner-detection.patch`、`mod_security_crs-rule-941310-dont-match-japanese-word.patch`（AlmaLinux 9） | 当てない | ルールは無改変にする（PKG-7） |
+| `CVE-2026-21876.patch`、`CVE-2026-33691.patch`（Amazon Linux 2023） | 当てない | ルールは無改変にする。上流の新しい版で修正済み |
+| `mod_security_crs-early-blocking.patch`、`mod_security_crs-rule-913100-req-scanner-detection.patch`、`mod_security_crs-rule-941310-dont-match-japanese-word.patch`（AlmaLinux 9） | 当てない | ルールは無改変にする |
 
 定義の変更点:
 
 - ソースを最小構成版にした
-- プラグイン用ディレクトリと同梱の空ファイルを加え、読み込み用の `000-crs-plugins-before.conf` と `zzz-crs-plugins-after.conf` を加えた（PKG-11）
-- OS 名を含まない版表記にした（PKG-9）
+- プラグイン用ディレクトリと同梱の空ファイルを加え、読み込み用の `000-crs-plugins-before.conf` と `zzz-crs-plugins-after.conf` を加えた
+- OS 名を含まない版表記にした
 - nginx 用の副パッケージ `mod_security_crs-nginx` を加えた。ルールと設定を Apache 用とは別の場所（`/usr/share/mod_security_crs-nginx/`、`/etc/nginx/modsecurity_crs/`）に置き、`Include` だけで書いた読み込み用のファイルと、`/etc/nginx/modsecurity_includes.conf` を持つ
 
 ## libmodsecurity、nginx-mod-modsecurity（AlmaLinux 9、Amazon Linux 2023）

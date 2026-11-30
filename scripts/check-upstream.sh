@@ -1,6 +1,6 @@
 #!/bin/bash
-# Detect new upstream releases and Ubuntu nginx ABI changes (CI-1) and update
-# versions.env and docs/versions.md (CI-2, STD-4).
+# Detect new upstream releases and Ubuntu nginx ABI changes and update
+# versions.env and docs/versions.md.
 #
 # Tracked lines: ModSecurity v2 2.9.x, v3 3.0.x, the nginx connector 1.x and
 # CRS 4.25.x (LTS). A new release is accepted only after its signature and
@@ -93,7 +93,7 @@ if [ "$CRS_CHANGED" = true ]; then
     set_var CRS_TESTS_COMMIT "$commit"
 
     # Follow the regression test tools pinned by the official CI of this CRS
-    # release (TST-6).
+    # release.
     git clone -q --depth 1 --branch "v$v" https://github.com/coreruleset/coreruleset.git "$TMP/crs" 2>/dev/null
     ftw=$(grep -E "^\s*GO_FTW_VERSION:" "$TMP/crs/.github/workflows/test.yml" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" | head -1)
     albedo=$(grep -oE "ghcr.io/coreruleset/albedo:[^ \"']+" "$TMP/crs/tests/docker-compose.yml" | head -1)

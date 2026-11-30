@@ -18,7 +18,7 @@
 
 1から3がすべて合格しないと、4には進みません。プルリクエストでは4は動かず、シークレットも使いません。
 
-## 2. 公開の承認（H-14、H-16）
+## 2. 公開の承認
 
 `build` が公開の承認待ちになると、GitHub が承認者に通知します。
 
@@ -66,7 +66,7 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 - libmodsecurity の版、または Ubuntu の nginx の ABI が変わると、`check-upstream` がコネクタのビルド番号を上げます。
 - パッケージの定義（`packaging/` の下）だけを変えたときは、該当する `*_BUILD` を 1 上げてから `scripts/gen-versions-doc.sh` を実行し、両方をコミットします。ビルド番号を上げないと、公開済みの同じ版のファイルは置き換わりません。
 
-## 6. 定期実行が止まらないようにする仕組み（CI-5）
+## 6. 定期実行が止まらないようにする仕組み
 
 公開リポジトリの定期実行は、60日間活動がないと GitHub が自動で無効にします。`check-upstream` は実行のたびに自分自身を有効にし直す API を呼び、無効になるのを防ぎます。万一無効になった場合は、Actions の `check-upstream` で「Enable workflow」を押します。
 
@@ -77,7 +77,7 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 - 各パッケージの新しい版を3つまで残します。デバッグ情報のパッケージは載せません。
 - GitHub Pages の目安は、サイト容量1GB、帯域は月100GBです。
 
-### 独自ドメインに移す場合（REL-5）
+### 独自ドメインに移す場合
 
 1. `.github/workflows/build.yml` の `PAGES_URL` を新しい URL にします。利用側の設定例（`config/`）の URL もこの値から作られます。
 2. Settings の Pages で独自ドメインを設定します。

@@ -68,6 +68,7 @@ Apache と nginx の本体はビルドも配布もしません。OS 標準のも
 
 | 文書 | 内容 |
 |---|---|
+| [owner-tasks.md](owner-tasks.md) | 依頼者の作業の一覧（公開を始めるまで、検証、継続して行うこと） |
 | [operations/signing-key.md](operations/signing-key.md) | 署名鍵の生成、GitHub への登録、期限前の更新 |
 | [operations/publishing.md](operations/publishing.md) | ビルドと公開の流れ、公開の承認、手動での実行 |
 | [operations/troubleshooting.md](operations/troubleshooting.md) | 実行が失敗したときの対応 |

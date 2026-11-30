@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build all Ubuntu 24.04 engine packages. The library is built before the
-# connector because the connector builds against it (BLD-8).
+# connector because the connector builds against it.
 # Usage: scripts/build-ubuntu.sh [work-directory]
 set -euo pipefail
 . "$(dirname "$0")/lib/common.sh"

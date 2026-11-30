@@ -1,6 +1,6 @@
 #!/bin/bash
 # CRS regression tests with the same tools and settings as the CRS 4.25.2
-# official CI (TST-6, TST-7).
+# official CI.
 #
 # Usage: ./scripts/regression-test.sh <target> [work-directory]
 #   target: ubuntu-apache | ubuntu-nginx | almalinux9-apache | almalinux9-nginx

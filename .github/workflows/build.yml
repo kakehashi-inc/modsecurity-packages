@@ -1,9 +1,9 @@
 # Build, test and publish the packages.
 #
-# - Pushes to master, pull requests and manual runs build and test (CI-3).
+# - Pushes to master, pull requests and manual runs build and test.
 # - On master (push or manual run) the publish job waits for approval in the
-#   github-pages environment, then signs and publishes the site (REL-1, REL-3).
-# - Pull requests never reach the publish job and get no secrets (SEC-1, SEC-2).
+#   github-pages environment, then signs and publishes the site.
+# - Pull requests never reach the publish job and get no secrets.
 # - The publish job runs only after the repository variable PUBLISH_ENABLED is
 #   set to true, which is the last step of docs/operations/signing-key.md.
 name: build
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check docs/versions.md (STD-4)
+      - name: Check docs/versions.md
         if: matrix.target == 'crs'
         run: ./scripts/gen-versions-doc.sh --check
       - name: Build
@@ -80,7 +80,7 @@ jobs:
           pattern: packages-*
           path: work/out
           merge-multiple: true
-      - name: Build a test site signed with a temporary key (TST-2)
+      - name: Build a test site signed with a temporary key
         run: |
           key=$(./scripts/make-test-key.sh "$PWD/work/gnupg-test")
           SITE_BASE_URL=file:///site ./scripts/build-repo.sh "$PWD/work/gnupg-test" "$key" "$PWD/work"
@@ -110,7 +110,7 @@ jobs:
         run: |
           key=$(./scripts/make-test-key.sh "$PWD/work/gnupg-test")
           SITE_BASE_URL=file:///site ./scripts/build-repo.sh "$PWD/work/gnupg-test" "$key" "$PWD/work"
-      - name: CRS regression tests (TST-6, TST-7)
+      - name: CRS regression tests
         run: ./scripts/regression-test.sh ${{ matrix.target }} "$PWD/work"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -148,7 +148,7 @@ jobs:
           pattern: packages-*
           path: work/out
           merge-multiple: true
-      - name: Fetch the packages already published (REL-4)
+      - name: Fetch the packages already published
         run: python3 scripts/lib/fetch-published.py "$PAGES_URL" "$PWD/work/published"
       - name: Import the signing key
         id: key

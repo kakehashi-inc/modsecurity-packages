@@ -7,8 +7,8 @@
 # Signing key: GNUPGHOME mounted at /gnupg, key selected by SIGNING_KEY_ID.
 # Optional passphrase in SIGNING_KEY_PASSPHRASE.
 #
-# Debug symbol packages are never published (PKG-13). Only the newest
-# KEEP_VERSIONS versions of each package are kept (REL-4).
+# Debug symbol packages are never published. Only the newest
+# KEEP_VERSIONS versions of each package are kept.
 set -euo pipefail
 . /repo/scripts/container/trust-ca.sh
 export DEBIAN_FRONTEND=noninteractive

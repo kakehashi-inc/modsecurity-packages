@@ -108,17 +108,18 @@ nginx 用コネクタは、各 OS の nginx の開発用パッケージ（Ubuntu
 
 ### 4.6 テスト
 
-| 要件 | テスト | 内容 |
+| 確認すること | テスト | 内容 |
 |---|---|---|
-| TST-1 | 全テスト | 6つの組み合わせで行う |
-| TST-2 | `test-*.sh` | 一時的な鍵で署名したリポジトリから、署名の検証を有効にして導入する |
-| TST-3 | `test-*.sh` の `upgrade` | OS（AlmaLinux 9 の nginx は EPEL）の同名パッケージを入れてから更新する。Amazon Linux 2023 の nginx は同名のパッケージがないため新規だけ |
-| TST-4 | `test-*.sh` | `apachectl configtest`、`nginx -t`、起動 |
-| TST-5 | `test-*.sh` | 検知のみで通って記録され、遮断で 403、通常の要求は 200 |
-| TST-6、TST-7 | `regression-test.sh` | 公式 CI と同じツールと設定、既知の差分の定義、基準との比較 |
-| TST-8 | `test-rhel.sh` | nginx を入れて停止した状態で導入し、nginx のパッケージ、設定、停止状態が変わらない |
-| TST-9 | `test-*.sh` | OS のリポジトリを有効にしたまま、自前の版が候補になり、自前のリポジトリから入る |
-| REL-1 | `test-rhel.sh` | 配信の rpm の署名を `rpm -K` で確認する。apt はリポジトリの署名を検証して導入する |
+| 組み合わせ | 全テスト | 6つの組み合わせで行う |
+| リポジトリからの導入 | `test-*.sh` | 一時的な鍵で署名したリポジトリから、署名の検証を有効にして導入する |
+| 同名のパッケージからの更新 | `test-*.sh` の `upgrade` | OS（AlmaLinux 9 の nginx は EPEL）の同名パッケージを入れてから更新する。Amazon Linux 2023 の nginx は同名のパッケージがないため新規だけ |
+| 設定チェックと起動 | `test-*.sh` | `apachectl configtest`、`nginx -t`、起動 |
+| 検知と遮断 | `test-*.sh` | 検知のみで通って記録され、遮断で 403、通常の要求は 200 |
+| CRS の回帰テスト | `regression-test.sh` | 公式 CI と同じツールと設定、既知の差分の定義、基準との比較 |
+| nginx との同居 | `test-rhel.sh` | nginx を入れて停止した状態で Apache 用を導入し、nginx のパッケージ、設定、停止状態が変わらない |
+| 自前の版が選ばれる | `test-*.sh` | OS（と EPEL）のリポジトリを有効にしたまま、自前のリポジトリから入る |
+| サイト固有のファイル | `test-*.sh` | プラグイン用ディレクトリの `site-*.conf` が順に読み込まれる |
+| 署名 | `test-rhel.sh` | 配信の rpm の署名を `rpm -K` で確認する。apt はリポジトリの署名を検証して導入する |
 
 ### 4.7 GitHub Actions のセキュリティ
 

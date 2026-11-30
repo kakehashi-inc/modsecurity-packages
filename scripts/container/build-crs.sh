@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the CRS rpm and deb from one extracted copy of the verified minimal
-# release (PKG-8), inside an ubuntu:24.04 container.
+# release, inside an ubuntu:24.04 container.
 # Usage: build-crs.sh <version> <deb-version> <rpm-release>
 set -euo pipefail
 . /repo/scripts/container/trust-ca.sh
