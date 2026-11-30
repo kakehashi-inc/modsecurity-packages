@@ -1,0 +1,3 @@
+# Known mismatches of the CRS 4.25.2 regression tests on AlmaLinux 9 Apache
+# (ModSecurity 2.9.15), after applying httpd-overrides.yaml.
+# Format: <test-id>  # reason
