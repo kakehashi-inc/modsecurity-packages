@@ -1,0 +1,22 @@
+Source: modsecurity-crs
+Section: httpd
+Priority: optional
+Maintainer: modsecurity-packages (kakehashi-inc) <noreply@kakehashi-inc.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://coreruleset.org/
+Rules-Requires-Root: no
+
+Package: modsecurity-crs
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: libmodsecurity3t64 (<< 3.0.16), libapache2-mod-security2 (<< 2.9.6)
+Suggests: libapache2-mod-security2 (>= 2.9.6) | libnginx-mod-http-modsecurity
+Description: OWASP Core Rule Set for ModSecurity
+ The OWASP CRS is a set of generic attack detection rules for use with
+ ModSecurity or compatible web application firewalls.
+ .
+ The rules are installed unmodified in /usr/share/modsecurity-crs/rules.
+ The Apache module loads /usr/share/modsecurity-crs/owasp-crs.load
+ automatically. The same file is written with Include directives only, so it
+ can also be loaded by libmodsecurity (nginx) with modsecurity_rules_file.

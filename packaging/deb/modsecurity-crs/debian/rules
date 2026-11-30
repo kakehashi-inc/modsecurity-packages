@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	install -d debian/modsecurity-crs/usr/share/modsecurity-crs/rules
+	install -d debian/modsecurity-crs/etc/modsecurity/crs/plugins
+	install -m 0644 rules/*.conf rules/*.data debian/modsecurity-crs/usr/share/modsecurity-crs/rules/
+	install -m 0644 rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf.example \
+		debian/modsecurity-crs/etc/modsecurity/crs/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+	install -m 0644 rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf.example \
+		debian/modsecurity-crs/etc/modsecurity/crs/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+	install -m 0644 crs-setup.conf.example debian/modsecurity-crs/etc/modsecurity/crs/crs-setup.conf
+	install -m 0644 plugins/*.conf debian/modsecurity-crs/etc/modsecurity/crs/plugins/
+	install -m 0644 debian/owasp-crs.load debian/modsecurity-crs/usr/share/modsecurity-crs/owasp-crs.load
+
+override_dh_installchangelogs:
+	dh_installchangelogs docs/CHANGES.md

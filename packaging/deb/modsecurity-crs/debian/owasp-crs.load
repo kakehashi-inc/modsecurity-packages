@@ -1,0 +1,12 @@
+# Loads OWASP CRS. This file uses Include directives only so that both
+# ModSecurity v2 (Apache, included automatically by libapache2-mod-security2)
+# and libmodsecurity v3 (nginx, modsecurity_rules_file) can read it.
+# Every included path must exist; the plugins directory always contains the
+# empty-*.conf files shipped with CRS.
+Include /etc/modsecurity/crs/crs-setup.conf
+Include /etc/modsecurity/crs/plugins/*-config.conf
+Include /etc/modsecurity/crs/plugins/*-before.conf
+Include /etc/modsecurity/crs/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+Include /usr/share/modsecurity-crs/rules/*.conf
+Include /etc/modsecurity/crs/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+Include /etc/modsecurity/crs/plugins/*-after.conf
