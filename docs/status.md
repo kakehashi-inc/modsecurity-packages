@@ -25,9 +25,10 @@
 | 公開鍵の控え | `keys/modsecurity-packages.asc` をコミットする（エージェントに依頼可） | `docs/operations/signing-key.md` の4章 |
 | H-14 | 公開を承認する | `docs/operations/publishing.md` の2、3章 |
 | H-15 | 検証サーバに適用して確認する | `docs/verification/` |
-| H-5、確認事項10 | 実サーバの Ubuntu の nginx が OS 標準（1.24.0）であることを確認する | |
 
 ## 未解決事項（依頼者の判断が必要）
+
+- AlmaLinux 9 と Amazon Linux 2023 には、nginx が未起動で入っているサーバが多いが、起動しているサーバもある（依頼者による）。要件8章では両 OS の nginx は対象外。起動している nginx にも ModSecurity を入れるか（要件の変更）の判断待ち。入れる場合は、両 OS 向けに v3 ライブラリとコネクタの rpm を作る。両 OS の配布元に `nginx-mod-devel` とビルド依存はそろっているが、`libmodsecurity` とコネクタの OS の定義はない（PKG-3 の土台がない）。
 
 - リポジトリ自身のファイル（`scripts/`、`.github/`、`tests/`、`site/`、`docs/`）のライセンスを決めていない（`docs/licenses.md` の3章）。
 - 独自に書いた CRS の deb の定義（`packaging/deb/modsecurity-crs/debian/`）のライセンスを、上流に合わせて Apache-2.0 とした。これでよいか。
@@ -87,7 +88,7 @@
 | 7 | 上の「テスト」の表のとおり（基準は H-9） |
 | 8 | ライセンスは `docs/licenses.md`。RHEL 系の spec は Fedora の FPCA により MIT |
 | 9 | 自社サーバ向けの配布で、Pages の規約上の支障はない（依頼者の判断） |
-| 10 | Ubuntu の配布元の nginx は 1.24.0（`nginx-abi-1.24.0-1`）。実サーバは依頼者の確認待ち |
+| 10 | 実サーバの nginx は OS 標準（依頼者の確認による）。Ubuntu 24.04 は 1.24.0-2ubuntu7.21、AlmaLinux 9 は 1.20.1、Amazon Linux 2023 は 1.30.7 |
 
 フェーズ1で決めたこと:
 
