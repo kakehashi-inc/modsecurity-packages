@@ -117,7 +117,7 @@ fi
 # it gets a new build number when either changes and its own version does not.
 abi_changed=false
 abi=$(docker run --rm "$IMAGE_UBUNTU" bash -c \
-    'apt-get update -qq >/dev/null 2>&1 && apt-cache show "nginx=$(apt-cache policy nginx | awk "/Candidate:/{print \$2}")"' \
+    'apt-get -o Acquire::Retries=5 update -qq >/dev/null 2>&1 && apt-cache show "nginx=$(apt-cache policy nginx | awk "/Candidate:/{print \$2}")"' \
     | grep -oE 'nginx-abi-[0-9.]+-[0-9]+' | head -1 || true)
 if [ -n "$abi" ] && [ "$abi" != "$UBUNTU_NGINX_ABI" ]; then
     set_var UBUNTU_NGINX_ABI "$abi"

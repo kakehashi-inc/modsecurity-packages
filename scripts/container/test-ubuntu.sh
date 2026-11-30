@@ -15,7 +15,7 @@ case $SERVER in
 esac
 
 step "install the OS web server"
-apt-get update -qq
+apt-get -o Acquire::Retries=5 update -qq
 apt-get install "${APT_OPTS[@]}" --no-install-recommends "${BASE[@]}" curl ca-certificates >/dev/null
 
 if [ "$MODE" = upgrade ]; then
@@ -29,7 +29,7 @@ install -d /etc/apt/keyrings
 cp /site/modsecurity-packages.asc /etc/apt/keyrings/modsecurity-packages.asc
 cp /site/config/modsecurity-packages.sources /etc/apt/sources.list.d/
 cp /site/config/modsecurity-packages.pref /etc/apt/preferences.d/
-apt-get update -qq
+apt-get -o Acquire::Retries=5 update -qq
 
 step "the repository versions are the candidates"
 for p in "${PKGS[@]}"; do

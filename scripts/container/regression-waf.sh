@@ -17,12 +17,12 @@ crs_setup_for_tests() {
 case $OS in
 ubuntu)
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq
+    apt-get -o Acquire::Retries=5 update -qq
     install -d /etc/apt/keyrings
     cp /site/modsecurity-packages.asc /etc/apt/keyrings/
     cp /site/config/modsecurity-packages.sources /etc/apt/sources.list.d/
     cp /site/config/modsecurity-packages.pref /etc/apt/preferences.d/
-    apt-get update -qq
+    apt-get -o Acquire::Retries=5 update -qq
     if [ "$SERVER" = apache ]; then
         apt-get install -y -qq --no-install-recommends apache2 libapache2-mod-security2 modsecurity-crs >/dev/null
         cp "$T/engine.conf" /etc/modsecurity/modsecurity.conf

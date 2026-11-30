@@ -8,7 +8,7 @@ set -euo pipefail
 VERSION=$1 DEBVER=$2 RPMREL=$3
 export DEBIAN_FRONTEND=noninteractive
 
-apt-get update -qq
+apt-get -o Acquire::Retries=5 update -qq
 apt-get install -y -qq --no-install-recommends build-essential devscripts debhelper rpm fakeroot >/dev/null
 
 BUILD=/tmp/build

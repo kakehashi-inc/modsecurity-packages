@@ -12,7 +12,7 @@ set -euo pipefail
 COMP=$1 TARBALL=$2 TOPDIR=$3 VERSION=$4 DEPS=${5:-}
 export DEBIAN_FRONTEND=noninteractive
 
-apt-get update -qq
+apt-get -o Acquire::Retries=5 update -qq
 apt-get install -y -qq --no-install-recommends build-essential devscripts equivs fakeroot >/dev/null
 
 if [ -n "$DEPS" ]; then

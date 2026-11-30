@@ -16,7 +16,7 @@ export DEBIAN_FRONTEND=noninteractive
 KEEP_VERSIONS=${KEEP_VERSIONS:-3}
 export GNUPGHOME=/gnupg
 
-apt-get update -qq
+apt-get -o Acquire::Retries=5 update -qq
 apt-get install -y -qq --no-install-recommends apt-utils createrepo-c rpm gnupg python3 python3-apt python3-rpm >/dev/null
 
 GPG=(gpg --batch --yes --pinentry-mode loopback)
