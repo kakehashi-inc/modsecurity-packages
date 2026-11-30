@@ -41,6 +41,24 @@ AlmaLinux 9 の定義だけにあるパッチ:
 - ソースを最小構成版にした
 - プラグイン用ディレクトリと同梱の空ファイルを加え、読み込み用の `000-crs-plugins-before.conf` と `zzz-crs-plugins-after.conf` を加えた（PKG-11）
 - OS 名を含まない版表記にした（PKG-9）
+- nginx 用の副パッケージ `mod_security_crs-nginx` を加えた。ルールと設定を Apache 用とは別の場所（`/usr/share/mod_security_crs-nginx/`、`/etc/nginx/modsecurity_crs/`）に置き、`Include` だけで書いた読み込み用のファイルと、`/etc/nginx/modsecurity_includes.conf` を持つ
+
+## libmodsecurity、nginx-mod-modsecurity（AlmaLinux 9、Amazon Linux 2023）
+
+両 OS の標準のリポジトリにはありません（AlmaLinux 9 は EPEL にあります）。Fedora の EPEL 9 向けの定義を土台にし、両 OS で同じ定義を使います。どちらの定義にもパッチはありません。
+
+`libmodsecurity` の定義の変更点:
+
+- `Version` と `Release` を、ビルドスクリプトから `versions.env` の値で渡す形にした（Fedora の `%autorelease`、`%autochangelog` は使わない）
+- 定義の中での署名の検証を外した（取得のスクリプトで署名と SHA-256 を検証済み）
+- ssdeep を使わない（両 OS の標準のリポジトリに `ssdeep-devel` がない）
+- Amazon Linux 2023 でも maxminddb を使う条件にした
+
+`nginx-mod-modsecurity` の定義の変更点:
+
+- `Version` と `Release` を同様に渡す形にした
+- ソースを上流のリリースファイル（`ModSecurity-nginx-v<版>.tar.gz`）にした
+- エンジンの設定のひな形（`modsecurity.conf-recommended`）と `unicode.mapping` を、Fedora の定義が取得する上流の開発中の版ではなく、検証済みの ModSecurity v3 のリリースファイルから取るようにした
 
 ## libapache2-mod-security2（Ubuntu 24.04）
 

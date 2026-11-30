@@ -16,6 +16,7 @@
 | `packaging/rpm/mod_security/mod_security.spec`、`packaging/rpm/mod_security_crs/mod_security_crs.spec` | Fedora の定義（Amazon Linux 2023 が取り込んだもの） | spec ファイルは MIT（Fedora Project Contributor Agreement により、ライセンスを明示していない Fedora への貢献は MIT で提供される） |
 | `packaging/rpm/mod_security/*.patch` | 同上 | 上流のコードの修正のため、上流のライセンス（Apache-2.0）に従う |
 | `packaging/rpm/mod_security/*.conf` | 同上 | MIT（spec ファイルと同じ） |
+| `packaging/rpm/libmodsecurity/libmodsecurity.spec`、`packaging/rpm/nginx-mod-modsecurity/` | Fedora の EPEL 9 向けの定義 | MIT（Fedora Project Contributor Agreement による） |
 | `packaging/deb/modsecurity-apache/debian/` | Ubuntu の `modsecurity-apache` | `debian/copyright` の `Files: debian/*` のとおり |
 | `packaging/deb/modsecurity/debian/` | Ubuntu の `modsecurity` | 同上 |
 | `packaging/deb/libnginx-mod-http-modsecurity/debian/` | Ubuntu の `libnginx-mod-http-modsecurity` | 同上 |

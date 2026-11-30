@@ -24,7 +24,7 @@ CRS の公式 CI（CRS リポジトリの `.github/workflows/test.yml` と `test
 ./scripts/regression-test.sh <組み合わせ>
 ```
 
-`<組み合わせ>` は `ubuntu-apache`、`ubuntu-nginx`、`almalinux9-apache`、`amazonlinux2023-apache` のどれかです。事前に、テスト用のサイト（`work/site`）を作っておく必要があります（[design.md](design.md) の3章）。
+`<組み合わせ>` は `ubuntu-apache`、`ubuntu-nginx`、`almalinux9-apache`、`almalinux9-nginx`、`amazonlinux2023-apache`、`amazonlinux2023-nginx` のどれかです。事前に、テスト用のサイト（`work/site`）を作っておく必要があります（[design.md](design.md) の3章）。
 
 ## 2. 判定
 
@@ -34,6 +34,8 @@ CRS の公式 CI（CRS リポジトリの `.github/workflows/test.yml` と `test
 
 基準のファイルは、1行に1件、`<テストの ID>  # 理由` の形で書きます。`#` で始まる行は説明です。
 
+Web サーバの応答を go-ftw が読めず、実行全体が止まってしまうテストは、`tests/regression/exclude/<組み合わせ>.txt` に書いて実行から外します。外したテストは基準にも書き、既知の不一致として扱います。go-ftw が結果を出さずに終わった場合は不合格です。
+
 ## 3. 既知の不一致（基準）
 
 | 組み合わせ | 実行したテスト | 不一致 | 内容 |
@@ -41,10 +43,22 @@ CRS の公式 CI（CRS リポジトリの `.github/workflows/test.yml` と `test
 | ubuntu-apache | 4987 | 0 | なし |
 | ubuntu-nginx | 4987 | 1 | `920100-4` |
 | almalinux9-apache | 4987 | 0 | なし |
+| almalinux9-nginx | 4984（3件を実行から除外） | 5 | `920100-4`、`920181-1`、`920430-6`、`920430-7`、`920430-10` |
 | amazonlinux2023-apache | 4987 | 0 | なし |
+| amazonlinux2023-nginx | 4987 | 0 | なし |
 
-### 920100-4（ubuntu-nginx）
+どれも nginx 本体の版の違いによるもので、ModSecurity と CRS の動作の問題ではありません。
 
-`CONNECT 1.2.3.4:80 HTTP/1.1` の要求に対して、Ubuntu 24.04 の nginx は CRS より前に 400 で拒否します。元のテストは 200 を、公式の既知の差分の定義は 405（nginx 1.30.3 以降の動作）を期待しています。nginx 本体の版の違いによるもので、ModSecurity と CRS の動作の問題ではありません。
+### 920100-4（ubuntu-nginx、almalinux9-nginx）
 
-この一覧は、依頼者の確認（H-9）を経て基準とします。
+`CONNECT 1.2.3.4:80 HTTP/1.1` の要求に対して、nginx 1.24.0（Ubuntu）と 1.20.1（AlmaLinux 9）は CRS より前に 400 で拒否します。元のテストは 200 を、公式の既知の差分の定義は 405（nginx 1.30.3 以降の動作）を期待しています。
+
+### 920181-1（almalinux9-nginx）
+
+Content-Length と `Transfer-Encoding: chunked` の両方を持つ要求を、nginx 1.20.1 は受け付けます（200）。公式の既知の差分の定義は、新しい nginx の動作（400 で拒否）を期待しています。
+
+### 920430-6、920430-7、920430-10（almalinux9-nginx、実行から除外）
+
+版の部分が不正な要求行（`GET / 1.1` など）を、nginx 1.20.1 は HTTP/0.9 の要求として扱い、状態行のない応答を返します。go-ftw はこの応答を読めず、実行全体が止まるため、実行から外しています。新しい nginx（1.24.0、1.30.7）では起きません。
+
+この一覧は、依頼者の確認を経て基準とします。

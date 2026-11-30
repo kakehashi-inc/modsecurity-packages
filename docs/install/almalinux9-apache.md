@@ -76,7 +76,7 @@ apachectl configtest
 systemctl restart httpd
 ```
 
-モジュールを新しく読み込むため、`reload` ではなく `restart` にします。動作の確認は [../verification/almalinux9.md](../verification/almalinux9.md) を参照してください。
+モジュールを新しく読み込むため、`reload` ではなく `restart` にします。動作の確認は [../verification/almalinux9-apache.md](../verification/almalinux9-apache.md) を参照してください。
 
 ## 3. 既存環境からの移行
 
@@ -198,9 +198,10 @@ apachectl configtest && systemctl reload httpd
 
 ## 5. nginx が入っているサーバ
 
-nginx が入っていて起動していないサーバでも、入れるのは `mod_security` と `mod_security_crs` だけです。nginx 用のパッケージは配布していません。この2つのパッケージは、nginx のパッケージと設定を変更しません。
+- nginx が入っていて起動していないサーバには、入れるのは `mod_security` と `mod_security_crs` だけです。この2つのパッケージは、nginx のパッケージと設定を変更しません。
+- nginx が稼働しているサーバでは、nginx 用のパッケージを [almalinux9-nginx.md](almalinux9-nginx.md) のとおり入れます。Apache 用と nginx 用は、ルールも設定も別の場所に置くため、同じサーバに両方を入れても互いに影響しません。
 
 ## 関連文書
 
 - [更新と切り戻し](update-and-rollback.md)
-- [検証サーバでの確認手順](../verification/almalinux9.md)
+- [検証サーバでの確認手順](../verification/almalinux9-apache.md)

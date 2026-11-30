@@ -10,7 +10,9 @@
 | `keys/upstream/` | 上流の署名の公開鍵（ModSecurity、CRS） |
 | `keys/modsecurity-packages.asc` | 配信の署名の公開鍵（鍵の生成後に置く） |
 | `packaging/rpm/mod_security/` | `mod_security` の定義（AlmaLinux 9 と Amazon Linux 2023 で共通） |
-| `packaging/rpm/mod_security_crs/` | `mod_security_crs` の定義 |
+| `packaging/rpm/libmodsecurity/` | `libmodsecurity` の定義（AlmaLinux 9 と Amazon Linux 2023 で共通。Fedora EPEL 9 の定義が土台） |
+| `packaging/rpm/nginx-mod-modsecurity/` | `nginx-mod-modsecurity` の定義（同上） |
+| `packaging/rpm/mod_security_crs/` | `mod_security_crs` と `mod_security_crs-nginx` の定義 |
 | `packaging/deb/modsecurity-apache/debian/` | `libapache2-mod-security2` の定義（Ubuntu の定義が土台） |
 | `packaging/deb/modsecurity/debian/` | `libmodsecurity3t64`、`libmodsecurity-dev` の定義（Ubuntu の定義が土台） |
 | `packaging/deb/libnginx-mod-http-modsecurity/debian/` | コネクタの定義（Ubuntu の定義が土台） |
@@ -18,7 +20,7 @@
 | `site/` | 配信サイトの固定のファイル（トップページ、利用側の設定例） |
 | `scripts/` | ビルド、テスト、公開のスクリプト（下表） |
 | `scripts/container/` | コンテナの中で動くスクリプト |
-| `tests/regression/` | 回帰テストの設定と、既知の不一致の基準 |
+| `tests/regression/` | 回帰テストの設定、既知の不一致の基準（`baseline/`）、実行から外すテスト（`exclude/`） |
 | `.github/workflows/` | GitHub Actions のワークフロー |
 | `docs/` | 文書 |
 
@@ -31,13 +33,13 @@
 | `scripts/fetch-sources.sh <出力先>` | 上流のリリースファイルを取得し、署名とハッシュの両方で検証する |
 | `scripts/build-ubuntu.sh [作業先]` | Ubuntu 用のエンジンをビルドする（ライブラリの後にコネクタ） |
 | `scripts/build-crs.sh [作業先]` | CRS の rpm と deb を、同じ展開物から1回でビルドする |
-| `scripts/build-rhel.sh [作業先]` | `mod_security` を AlmaLinux 9 と Amazon Linux 2023 用にビルドする |
+| `scripts/build-rhel.sh [作業先]` | AlmaLinux 9 と Amazon Linux 2023 用に、`mod_security`、`libmodsecurity`、`nginx-mod-modsecurity` をビルドする（ライブラリの後にコネクタ） |
 | `scripts/make-test-key.sh <GnuPG のディレクトリ>` | テスト用の一時的な鍵を作る |
 | `scripts/build-repo.sh <GnuPG のディレクトリ> <鍵> [作業先] [公開済みのサイト]` | 署名付きのリポジトリ（配信サイト）を作る |
 | `scripts/test-ubuntu.sh [作業先]` | Ubuntu の導入テスト（Apache と nginx、新規と更新） |
-| `scripts/test-rhel.sh [作業先]` | RHEL 系の導入テスト（2 OS、新規と更新） |
+| `scripts/test-rhel.sh [作業先]` | RHEL 系の導入テスト（2 OS の Apache と nginx。Apache は新規と更新、nginx は新規と AlmaLinux 9 の EPEL 版からの更新） |
 | `./scripts/regression-test.sh <組み合わせ> [作業先]` | CRS の回帰テスト |
-| `scripts/check-upstream.sh` | 上流の新しいリリースを検知し、`versions.env` を更新する |
+| `scripts/check-upstream.sh` | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` を更新する |
 | `scripts/gen-versions-doc.sh [--check]` | `docs/versions.md` を作る（`--check` は一致の確認だけ） |
 | `scripts/lib/fetch-published.py <URL> <出力先>` | 公開済みのパッケージを取得する |
 
@@ -86,25 +88,31 @@ key=$(./scripts/make-test-key.sh work/gnupg-test) && SITE_BASE_URL=file:///site 
 ### 4.2 自前の版が選ばれるようにする
 
 - 版の表記は、上流の版が同じ OS のパッケージより新しいと判定されるようにしています（`kkhs` は `amzn`、`el` より後ろに並ぶ）。
-- そのうえで、dnf はリポジトリの `priority=5`、apt は対象パッケージだけ `Pin-Priority: 900` で、このリポジトリを優先させます。Amazon Linux 2023 の OS のリポジトリは `priority=10` のため、優先度の設定は必須です。
+- 自前の版が選ばれることは、リポジトリの優先度で保証します。dnf はリポジトリの `priority=5`、apt は対象パッケージだけ `Pin-Priority: 900` です。同じ名前のパッケージがあれば、優先度の低いリポジトリ（OS、EPEL）の版は、番号に関係なく選ばれません。Amazon Linux 2023 の OS のリポジトリは `priority=10` です。
+- 版の表記は補助です。OS や EPEL が同じ上流の版で番号を上げても、優先度で自前の版が選ばれ続けます。AlmaLinux 9 の EPEL の `nginx-mod-modsecurity` は、番号が自前の版より大きいため、EPEL の版からは `dnf distro-sync` で入れ替えます。
 
 ### 4.3 CRS の読み込み順序
 
 - RHEL 系は、OS の `mod_security.conf` が `modsecurity.d/*.conf`、`activated_rules/*.conf`、`local_rules/*.conf` を順に読み込みます。プラグインの読み込みは、`activated_rules` の中でファイル名の並び順を使い、`000-crs-plugins-before.conf`（数字は大文字より前）と `zzz-crs-plugins-after.conf`（小文字は大文字より後）で行います。OS の設定は変更しません。
 - Ubuntu は、`/usr/share/modsecurity-crs/owasp-crs.load` を Apache と nginx で共用します。ModSecurity v3 は `IncludeOptional` を使えないため、`Include` だけで書いています。プラグインのワイルドカードが常に一致するよう、CRS 同梱の `empty-*.conf` を置いています。
+- RHEL 系の nginx は、`mod_security_crs-nginx` がルールを `/usr/share/mod_security_crs-nginx/rules/`、設定を `/etc/nginx/modsecurity_crs/` に置き、`/usr/share/mod_security_crs-nginx/owasp-crs.load`（`Include` だけで記述）で読み込みます。Apache 用の `mod_security_crs` とは、ルールも設定も別です。
 - サイト固有の設定は、プラグイン用ディレクトリの `site-config.conf`、`site-before.conf`、`site-after.conf` に置きます。導入テストで、3つが順に読み込まれることを確認しています。
 
-### 4.4 公開済みのファイルは置き換えない
+### 4.4 nginx の版への依存
+
+nginx 用コネクタは、各 OS の nginx の開発用パッケージ（Ubuntu は `nginx-dev`、RHEL 系は `nginx-mod-devel`）でビルドし、その nginx の版に依存させます（Ubuntu は `nginx-abi-*`、RHEL 系は `nginx(abi)`）。`check-upstream` が各 OS の nginx の版の変化を検知すると、コネクタのビルド番号を上げて作り直します。
+
+### 4.5 公開済みのファイルは置き換えない
 
 公開のとき、配信サイトから公開済みのパッケージを取得し、新しいビルドと合わせてリポジトリを作り直します。同じファイル名のものは公開済みのほうを使います。パッケージを変えたときは、ビルド番号を上げます。
 
-### 4.5 テスト
+### 4.6 テスト
 
 | 要件 | テスト | 内容 |
 |---|---|---|
-| TST-1 | 全テスト | 4つの組み合わせで行う |
+| TST-1 | 全テスト | 6つの組み合わせで行う |
 | TST-2 | `test-*.sh` | 一時的な鍵で署名したリポジトリから、署名の検証を有効にして導入する |
-| TST-3 | `test-*.sh` の `upgrade` | OS の同名パッケージを入れてから更新する |
+| TST-3 | `test-*.sh` の `upgrade` | OS（AlmaLinux 9 の nginx は EPEL）の同名パッケージを入れてから更新する。Amazon Linux 2023 の nginx は同名のパッケージがないため新規だけ |
 | TST-4 | `test-*.sh` | `apachectl configtest`、`nginx -t`、起動 |
 | TST-5 | `test-*.sh` | 検知のみで通って記録され、遮断で 403、通常の要求は 200 |
 | TST-6、TST-7 | `regression-test.sh` | 公式 CI と同じツールと設定、既知の差分の定義、基準との比較 |
@@ -112,7 +120,7 @@ key=$(./scripts/make-test-key.sh work/gnupg-test) && SITE_BASE_URL=file:///site 
 | TST-9 | `test-*.sh` | OS のリポジトリを有効にしたまま、自前の版が候補になり、自前のリポジトリから入る |
 | REL-1 | `test-rhel.sh` | 配信の rpm の署名を `rpm -K` で確認する。apt はリポジトリの署名を検証して導入する |
 
-### 4.6 GitHub Actions のセキュリティ
+### 4.7 GitHub Actions のセキュリティ
 
 - 利用する Action はコミット ID で固定しています。
 - ワークフローの既定の権限はなしにし、ジョブごとに必要な権限だけを与えています。

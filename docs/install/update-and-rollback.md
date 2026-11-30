@@ -17,7 +17,7 @@
 
 本番サーバでは、OS の通常の更新（`dnf upgrade`、`apt upgrade`、自動更新）で意図せず更新されないよう、版を固定します。
 
-### AlmaLinux 9
+### AlmaLinux 9（Apache）
 
 ```bash
 dnf install python3-dnf-plugin-versionlock
@@ -27,7 +27,7 @@ dnf install python3-dnf-plugin-versionlock
 dnf versionlock add 'mod_security*'
 ```
 
-### Amazon Linux 2023
+### Amazon Linux 2023（Apache）
 
 ```bash
 dnf install 'dnf-command(versionlock)'
@@ -36,6 +36,16 @@ dnf install 'dnf-command(versionlock)'
 ```bash
 dnf versionlock add 'mod_security*'
 ```
+
+### AlmaLinux 9、Amazon Linux 2023（nginx）
+
+固定の仕組みは Apache と同じです（プラグインの導入は上の各 OS のとおり）。
+
+```bash
+dnf versionlock add 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
+```
+
+コネクタは nginx の版に依存しているため、コネクタを固定している間は、OS の nginx の新しい版も入りません。nginx は、コネクタと一緒に3章の手順で更新します。
 
 ### Ubuntu 24.04（Apache）
 
@@ -57,7 +67,7 @@ apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-de
 
 更新の前に、設定の控えを取ります（各 OS の導入手順の「設定の控えを取る」を参照）。
 
-### AlmaLinux 9、Amazon Linux 2023
+### AlmaLinux 9、Amazon Linux 2023（Apache）
 
 検証サーバで `rpm -q mod_security mod_security_crs` が表示した版を指定します。
 
@@ -77,6 +87,26 @@ apachectl configtest && systemctl restart httpd
 
 ```bash
 dnf versionlock add 'mod_security*'
+```
+
+### AlmaLinux 9、Amazon Linux 2023（nginx）
+
+検証サーバで `rpm -q libmodsecurity nginx-mod-modsecurity mod_security_crs-nginx nginx` が表示した版を指定します。nginx の版も検証サーバとそろえます。
+
+```bash
+dnf versionlock delete 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
+```
+
+```bash
+dnf upgrade libmodsecurity-<ライブラリの版> nginx-mod-modsecurity-<コネクタの版> mod_security_crs-nginx-<mod_security_crs-nginxの版> nginx-<nginxの版>
+```
+
+```bash
+nginx -t && systemctl restart nginx
+```
+
+```bash
+dnf versionlock add 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
 ```
 
 ### Ubuntu 24.04（Apache）
@@ -125,7 +155,7 @@ apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-de
 
 配信サイトに残っている前の版へ戻します。CRS の版が変わる場合は、`crs-setup.conf` の内容が戻す先の版と合っているか確認してください。
 
-### AlmaLinux 9、Amazon Linux 2023
+### AlmaLinux 9、Amazon Linux 2023（Apache）
 
 利用できる版を確認します。
 
@@ -149,6 +179,30 @@ apachectl configtest && systemctl restart httpd
 
 ```bash
 dnf versionlock add 'mod_security*'
+```
+
+### AlmaLinux 9、Amazon Linux 2023（nginx）
+
+```bash
+dnf --showduplicates list 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
+```
+
+```bash
+dnf versionlock delete 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
+```
+
+```bash
+dnf downgrade libmodsecurity-<前のライブラリの版> nginx-mod-modsecurity-<前のコネクタの版> mod_security_crs-nginx-<前のmod_security_crs-nginxの版>
+```
+
+前のコネクタは、その時点の nginx の版に依存しています。nginx を更新した後で戻す場合、前のコネクタは入れられません。
+
+```bash
+nginx -t && systemctl restart nginx
+```
+
+```bash
+dnf versionlock add 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
 ```
 
 ### Ubuntu 24.04（Apache）
@@ -201,7 +255,7 @@ apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-de
 
 このリポジトリの利用をやめ、OS の版に戻します。OS の版の CRS は古い版（AlmaLinux 9 と Ubuntu は 3.3 系）のため、CRS の設定は戻す先の版の書式に合わせる必要があります。移行の前に取った控えを使ってください。
 
-### AlmaLinux 9、Amazon Linux 2023
+### AlmaLinux 9、Amazon Linux 2023（Apache）
 
 ```bash
 dnf versionlock delete 'mod_security*'
@@ -221,6 +275,28 @@ rm /etc/yum.repos.d/modsecurity-packages.repo
 
 ```bash
 apachectl configtest && systemctl restart httpd
+```
+
+### AlmaLinux 9、Amazon Linux 2023（nginx）
+
+Amazon Linux 2023 には、戻す先の OS の版がありません。nginx の ModSecurity をやめる場合は、先にサーバ設定から `modsecurity on;` と `modsecurity_rules_file` を外してから、パッケージを削除します。
+
+```bash
+dnf versionlock delete 'libmodsecurity*' nginx-mod-modsecurity mod_security_crs-nginx
+```
+
+```bash
+dnf remove mod_security_crs-nginx nginx-mod-modsecurity libmodsecurity
+```
+
+AlmaLinux 9 で EPEL の版に戻す場合は、削除せずに次を実行します。nginx 用の CRS は EPEL にないため、`mod_security_crs-nginx` はそのまま残すか、CRS を自分で置く形に戻します。
+
+```bash
+dnf --disablerepo=modsecurity-packages distro-sync libmodsecurity nginx-mod-modsecurity
+```
+
+```bash
+nginx -t && systemctl restart nginx
 ```
 
 ### Ubuntu 24.04

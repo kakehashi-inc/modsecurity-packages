@@ -4,7 +4,7 @@
 
 ## 0. 前提
 
-- 検証サーバは、本番サーバと同じ OS の版、同じ Apache の設定、同じサイト固有の設定（[../install/almalinux9.md](../install/almalinux9.md) の4.2）にします。
+- 検証サーバは、本番サーバと同じ OS の版、同じ Apache の設定、同じサイト固有の設定（[../install/almalinux9-apache.md](../install/almalinux9-apache.md) の4.2）にします。
 - 確認用の要求は、検証サーバの上で `curl` で送ります。外部からの確認が必要な場合は、`127.0.0.1` を検証サーバのアドレスに読み替えます。
 - 以下の `Host:` には、確認するサイトの名前を指定します。
 
@@ -40,7 +40,7 @@ echo 'SecRuleEngine DetectionOnly' > /etc/httpd/modsecurity.d/local_rules/00-eng
 
 ## 3. 導入または更新
 
-リポジトリを登録していない場合は、[../install/almalinux9.md](../install/almalinux9.md) の1章のとおり登録します。
+リポジトリを登録していない場合は、[../install/almalinux9-apache.md](../install/almalinux9-apache.md) の1章のとおり登録します。
 
 新規の場合:
 
@@ -74,7 +74,7 @@ dnf list installed 'mod_security*'
 find /etc/httpd -name '*.rpmnew' -o -name '*.rpmsave'
 ```
 
-表示されたファイルがあれば、[../install/almalinux9.md](../install/almalinux9.md) の3.4のとおり対応します。
+表示されたファイルがあれば、[../install/almalinux9-apache.md](../install/almalinux9-apache.md) の3.4のとおり対応します。
 
 ### 4.2 設定チェックと起動
 

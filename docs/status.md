@@ -5,8 +5,8 @@
 | フェーズ | 状態 |
 |---|---|
 | 1 調査 | 完了 |
-| 2 Ubuntu | 実装とテスト完了。回帰テストの基準は依頼者の確認待ち（H-9） |
-| 3 RHEL系 | 実装とテスト完了。回帰テストの基準は依頼者の確認待ち（H-9） |
+| 2 Ubuntu | 実装とテスト完了。回帰テストの基準は依頼者の確認待ち |
+| 3 RHEL系 | Apache と nginx の実装とテスト完了。回帰テストの基準は依頼者の確認待ち |
 | 4 配信 | 実装完了。本物の鍵での署名と公開の動作確認は、H-10 から H-13 の後 |
 | 5 文書 | 作成済み。依頼者の確認待ち |
 
@@ -28,9 +28,11 @@
 
 ## 未解決事項（依頼者の判断が必要）
 
-- 対象の組み合わせを6つに広げる（依頼者の指示）。AlmaLinux 9 と Amazon Linux 2023 は条件が同じで、nginx が入っていて未起動のサーバ（Apache 用だけを入れる。対応済み）と、nginx が稼働しているサーバ（nginx 用を入れる。未対応）がある。nginx の版は AlmaLinux 9 が 1.20.1、Amazon Linux 2023 が 1.30.7（OS 標準）。要件の文書（8章、9章、12章）はまだ4つの組み合わせのまま。
-- RHEL 系の nginx 用の方針: v3 ライブラリとコネクタは Fedora の定義（`libmodsecurity`、`nginx-mod-modsecurity`）を土台にする。CRS は、Apache 用の `mod_security_crs` をいまのまま残し、nginx 用を独立したパッケージ（ルール本体を含み、設定は `/etc/nginx/` の下）として新しく作る。nginx 用の CRS のパッケージ名は依頼者の確認待ち（候補 `nginx-mod-modsecurity-crs`）。
-- Ubuntu で Apache と nginx を同時に起動するサーバはない（依頼者による）。Ubuntu の CRS は共用の `modsecurity-crs`（`/usr/share/modsecurity-crs/`、`/etc/modsecurity/crs/`）のままとする。
+- 要件の文書（`docs/requirements.md`）は、まだ4つの組み合わせのままで、次の決定が反映されていない。依頼者による更新が必要。
+  - 対象は6つの組み合わせ。AlmaLinux 9 と Amazon Linux 2023 は条件が同じで、nginx が入っていて未起動のサーバには Apache 用だけを入れ、nginx が稼働しているサーバには nginx 用を入れる。
+  - 自前の版が選ばれることは、リポジトリの優先度で保証する。版の表記で OS より新しいと判定されることは保証の手段にしない（AlmaLinux 9 の EPEL のコネクタは番号が自前より大きい）。
+  - RHEL 系の nginx 用の CRS は、Apache 用と別のパッケージ `mod_security_crs-nginx` とする。
+- AlmaLinux 9 の SELinux（既定で有効）の下での nginx 用の動作は、コンテナでは確かめられていない。検証サーバでの確認が要る。
 
 - リポジトリ自身のファイル（`scripts/`、`.github/`、`tests/`、`site/`、`docs/`）のライセンスを決めていない（`docs/licenses.md` の3章）。
 - 独自に書いた CRS の deb の定義（`packaging/deb/modsecurity-crs/debian/`）のライセンスを、上流に合わせて Apache-2.0 とした。これでよいか。
@@ -42,7 +44,8 @@
 ### ビルド（フェーズ2、3）
 
 - Ubuntu 24.04: `libapache2-mod-security2`、`libmodsecurity3t64`、`libmodsecurity-dev`、`libnginx-mod-http-modsecurity` を Ubuntu の定義を土台にビルドする。依存関係の書き方は OS 版と同じ（コネクタは `nginx-abi-*` に依存）。
-- AlmaLinux 9、Amazon Linux 2023: `mod_security`、`mod_security-mlogc` を1つの定義（Amazon Linux 2023 の定義が土台）でビルドする。
+- AlmaLinux 9、Amazon Linux 2023（Apache）: `mod_security`、`mod_security-mlogc` を1つの定義（Amazon Linux 2023 の定義が土台）でビルドする。
+- AlmaLinux 9、Amazon Linux 2023（nginx）: `libmodsecurity`、`nginx-mod-modsecurity` を、Fedora の EPEL 9 向けの定義を土台に、両 OS 共通の定義でビルドする。コネクタは各 OS の `nginx-mod-devel` でビルドし、`nginx(abi)` に依存する。nginx 用の CRS は `mod_security_crs` の副パッケージ `mod_security_crs-nginx`（ルールと設定は Apache 用と別の場所）。
 - CRS: rpm（OS 名なし、両 OS 共用）と deb を、同じ最小構成版の展開物から1回でビルドする。deb の定義は独自（CRS 4 系の deb の定義は Ubuntu にも Debian にもない）。
 - OS の定義のパッチの確認結果は `docs/development/os-patches.md`。
 - GitHub Actions の標準ランナーでも、同じスクリプトでビルドできることを確認した。
@@ -51,20 +54,21 @@
 
 クラウド環境のコンテナと GitHub Actions の両方で、すべて合格した。
 
-| テスト | Ubuntu Apache | Ubuntu nginx | AlmaLinux 9 | Amazon Linux 2023 |
-|---|---|---|---|---|
-| 新規導入（TST-2、4、5、9） | 合格 | 合格 | 合格 | 合格 |
-| OS 版からの更新（TST-3） | 合格 | 合格 | 合格 | 合格 |
-| nginx を停止して同居（TST-8） | 対象外 | 対象外 | 合格 | 合格 |
-| サイト固有のファイルの読み込み順序（DOC-5） | 合格 | 合格 | 合格 | 合格 |
-| 回帰テスト（TST-6、7）の不一致 | 0件 | 1件（`920100-4`） | 0件 | 0件 |
+| テスト | Ubuntu Apache | Ubuntu nginx | AlmaLinux 9 Apache | AlmaLinux 9 nginx | Amazon Linux 2023 Apache | Amazon Linux 2023 nginx |
+|---|---|---|---|---|---|---|
+| 新規導入、設定チェック、検知と遮断、自前の版が選ばれる | 合格 | 合格 | 合格 | 合格 | 合格 | 合格 |
+| 同名のパッケージからの更新 | 合格（OS） | 合格（OS） | 合格（OS） | 合格（EPEL） | 合格（OS） | 対象なし |
+| nginx を停止して同居（nginx は変わらない） | 対象外 | 対象外 | 合格 | 対象外 | 合格 | 対象外 |
+| nginx 用を入れても httpd が入らない | 対象外 | 対象外 | 対象外 | 合格 | 対象外 | 合格 |
+| サイト固有のファイルの読み込み順序 | 合格 | 合格 | 合格 | 合格 | 合格 | 合格 |
+| 回帰テストの不一致 | 0件 | 1件 | 0件 | 5件（うち3件は実行から除外） | 0件 | 0件 |
 
-回帰テストの `920100-4` は、Ubuntu 24.04 の nginx 1.24.0 が CONNECT 要求を CRS より前に 400 で拒否するためで、nginx 本体の版の違いによる（`docs/development/regression-tests.md`）。
+回帰テストの不一致は、どれも nginx 本体の版の違いによるもので、内容は `docs/development/regression-tests.md` にある。
 
 ### 配信（フェーズ4）
 
 - `.github/workflows/build.yml`: ビルド、導入テスト、回帰テスト、承認の後の署名と公開。
-- `.github/workflows/check-upstream.yml`: 毎日の上流の検知、`versions.env` のコミット、`build` の起動、定期実行の無効化の防止。
+- `.github/workflows/check-upstream.yml`: 毎日の上流の検知と、各 OS の nginx の版の変化の検知（変われば nginx 用コネクタを作り直す）、`versions.env` のコミット、`build` の起動、定期実行の無効化の防止。
 - CRS の新しい版を検知したときは、その版の公式 CI が使う go-ftw（チェックサムを検証）と albedo の版にも合わせる。
 - 署名: rpm はパッケージとリポジトリの情報（`repomd.xml.asc`）の両方、apt はリポジトリ（`InRelease`、`Release.gpg`）に署名する。
 - 公開: 公開済みのパッケージを配信サイトから取得し、新しい版と合わせて各パッケージ3つまで残す。公開済みのファイルは置き換えない。デバッグ情報のパッケージは載せない。
@@ -87,7 +91,7 @@
 | 4 | Amazon Linux 2023 では、自前のリポジトリに `priority=5` が必須（OS は `priority=10`）。付ければ自前の版が選ばれる |
 | 5 | 共用の CRS の rpm は両 OS で導入できる |
 | 6 | 上流の署名鍵の指紋は、公式の掲載元（OWASP の ModSecurity のページ、coreruleset.org）と一致 |
-| 7 | 上の「テスト」の表のとおり（基準は H-9） |
+| 7 | 上の「テスト」の表のとおり（基準は依頼者の確認待ち） |
 | 8 | ライセンスは `docs/licenses.md`。RHEL 系の spec は Fedora の FPCA により MIT |
 | 9 | 自社サーバ向けの配布で、Pages の規約上の支障はない（依頼者の判断） |
 | 10 | 実サーバの nginx は OS 標準（依頼者の確認による）。Ubuntu 24.04 は 1.24.0-2ubuntu7.21、AlmaLinux 9 は 1.20.1、Amazon Linux 2023 は 1.30.7 |
@@ -96,10 +100,11 @@
 
 - mlogc は OS の標準どおり扱う（Ubuntu は `libapache2-mod-security2` に含まれ、RHEL 系は別パッケージ `mod_security-mlogc` を作って配信する）。転送の設定はしない。
 - CRS の deb は Ubuntu の定義（CRS 3 系用）を使わずに書く。
+- Ubuntu で Apache と nginx を同時に起動するサーバはないため、Ubuntu の CRS は共用の `modsecurity-crs` のままとする。
 
 ## 次に行う作業
 
-1. 依頼者が H-9 を確認する。
+1. 依頼者が回帰テストの既知の不一致（`docs/development/regression-tests.md` の3章）を確認し、要件の文書を6つの組み合わせに合わせて更新する。
 2. 依頼者が H-10 から H-13 と `PUBLISH_ENABLED` の設定を行う。
 3. エージェントが、公開鍵を `keys/modsecurity-packages.asc` に置き、`build` を手動で実行して、承認待ちまで進むことを確認する。
 4. 依頼者が公開を承認し（H-14）、エージェントが配信サイトから署名の検証を有効にして導入できることを確認する（16章の完了条件3）。
