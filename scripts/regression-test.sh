@@ -61,6 +61,9 @@ actual=$(git -C "$CRS" rev-parse HEAD)
 NET=modsec-regression
 WAF=modsec-regression-waf
 cleanup() {
+    # Logs written by the container are owned by root and may be private;
+    # make them readable so that they can be kept as CI artifacts.
+    docker exec "$WAF" chmod -R a+rX /logs >/dev/null 2>&1 || true
     docker rm -f "$WAF" backend >/dev/null 2>&1 || true
     docker network rm "$NET" >/dev/null 2>&1 || true
 }

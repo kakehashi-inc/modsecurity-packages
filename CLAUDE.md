@@ -33,9 +33,20 @@
 - STD-4: ドキュメントの版の記載は、版の定義ファイルと一致させる。
 - STD-5: 公開される場所に、メールアドレス、非公開のリポジトリ名、セッションの URL を書かない。
 
+## リポジトリの構成とスクリプト
+
+- 構成、スクリプトの一覧、手元での実行方法は `docs/development/design.md` にある。
+- 版は `versions.env` だけで定義する。変えたら `scripts/gen-versions-doc.sh` で `docs/versions.md` を作り直し、両方をコミットする。
+- パッケージの定義を変えたら、該当する `*_BUILD` を上げる。公開済みの同じ版のファイルは置き換わらない。
+- 回帰テストは必ず `./scripts/regression-test.sh <組み合わせ>` の形で呼び出す（`.claude/settings.json` の許可ルールに合わせるため）。
+- 作業用の出力は `work/`（git の管理外）に置く。
+
 ## クラウド環境での注意
 
 - 上流のソースはリリース添付ファイルか `git clone` で取得する。`/archive/` や `codeload.github.com` の URL は使わない。
 - git のタグはプッシュできない。リリースの識別にタグを使わない。
 - GitHub の操作は REST（`gh api`）を使う。`gh pr` と `gh issue` は使えない。
 - OS の確認は仮想マシン内のコンテナ（`ubuntu:24.04`、`almalinux:9`、`amazonlinux:2023`）で行う。
+- 準備用スクリプトが Docker を起動し、イメージを公式ミラーから取得する。動いていなければ `dockerd` を起動する。
+- 上流の GitHub のリリースのページと API は使えない（403）。`git ls-remote` と `/releases/download/` の URL は使える。
+- コンテナから https の配布元に届くには中継の CA が要る。`scripts/lib/common.sh` が自動でコンテナに渡す。

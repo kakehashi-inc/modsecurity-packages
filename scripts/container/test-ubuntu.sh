@@ -47,6 +47,7 @@ for p in "${PKGS[@]}"; do
 done
 
 echo ok > /var/www/html/index.html
+write_site_files /etc/modsecurity/crs/plugins
 
 if [ "$SERVER" = apache ]; then
     step "configure ModSecurity in detection-only mode"
@@ -77,5 +78,6 @@ else
     enable_blocking() { sed -i 's/^SecRuleEngine DetectionOnly/SecRuleEngine On/' /etc/nginx/modsecurity.conf; }
 fi
 sleep 2
+check_site_files "$LOG"
 check_detection_and_blocking "$LOG"
 echo "PASS ubuntu $SERVER $MODE"

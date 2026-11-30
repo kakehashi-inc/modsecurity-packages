@@ -29,3 +29,24 @@ check_detection_and_blocking() {
     code=$(status_of "$URL"); echo "normal: $code"; [ "$code" = 200 ] || fail "normal request returned $code"
     code=$(status_of "$URL$ATTACK"); echo "attack: $code"; [ "$code" = 403 ] || fail "attack returned $code in blocking mode"
 }
+
+# DOC-5: site-specific settings and exclusions live in files that no package
+# owns, in the CRS plugins directory. Write one marker rule into each.
+write_site_files() {
+    local dir=$1
+    echo 'SecRule ARGS:sitetest "@streq 1" "id:1000001,phase:1,pass,log,msg:site-config"' > "$dir/site-config.conf"
+    echo 'SecRule ARGS:sitetest "@streq 1" "id:1000002,phase:1,pass,log,msg:site-before"' > "$dir/site-before.conf"
+    echo 'SecRule ARGS:sitetest "@streq 1" "id:1000003,phase:1,pass,log,msg:site-after"' > "$dir/site-after.conf"
+}
+
+# The three marker rules must fire in load order: config, before, after.
+check_site_files() {
+    local log=$1 before ids
+    step "site-specific files in the plugins directory are loaded in order (DOC-5)"
+    before=$(wc -l < "$log")
+    status_of "${URL}?sitetest=1" >/dev/null
+    sleep 1
+    ids=$({ tail -n +"$((before + 1))" "$log" | grep -oE 'id "100000[123]"' || true; } | awk '!seen[$0]++' | tr '\n' ' ')
+    echo "$ids"
+    [ "$ids" = 'id "1000001" id "1000002" id "1000003" ' ] || fail "site files were not loaded in order"
+}

@@ -56,9 +56,11 @@ done
 step "configuration check (TST-4)"
 echo ok > /var/www/html/index.html
 rm -f /etc/httpd/conf.d/welcome.conf
+write_site_files /etc/httpd/modsecurity.d/plugins
 httpd -t
 httpd -k start
 sleep 2
+check_site_files /var/log/httpd/error_log
 restart() { httpd -k graceful; sleep 2; }
 # Blocking mode is the OS default; removing the override restores it.
 enable_blocking() { rm -f "$MODE_FILE"; }

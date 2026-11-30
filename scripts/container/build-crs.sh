@@ -25,6 +25,7 @@ cp /repo/packaging/rpm/mod_security_crs/mod_security_crs.spec "$TOP/SPECS/"
 rpmbuild -bb --nodeps \
     --define "_topdir $TOP" \
     --define "dist %{nil}" \
+    --define "_docdir_fmt %%{NAME}" \
     --define "_binary_payload w9.gzdio" \
     --define "crs_version $VERSION" \
     --define "crs_release $RPMREL" \

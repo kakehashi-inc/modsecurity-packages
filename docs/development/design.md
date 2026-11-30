@@ -1,0 +1,120 @@
+# 構成とビルドの仕組み
+
+このリポジトリの構成、ビルドとテストの仕組み、手元（Claude Code のクラウド環境を含む）での実行方法です。
+
+## 1. ディレクトリ構成
+
+| パス | 内容 |
+|---|---|
+| `versions.env` | 上流の版、SHA-256、署名鍵の指紋、ビルド番号、テストツールの版。版の唯一の定義 |
+| `keys/upstream/` | 上流の署名の公開鍵（ModSecurity、CRS） |
+| `keys/modsecurity-packages.asc` | 配信の署名の公開鍵（鍵の生成後に置く） |
+| `packaging/rpm/mod_security/` | `mod_security` の定義（AlmaLinux 9 と Amazon Linux 2023 で共通） |
+| `packaging/rpm/mod_security_crs/` | `mod_security_crs` の定義 |
+| `packaging/deb/modsecurity-apache/debian/` | `libapache2-mod-security2` の定義（Ubuntu の定義が土台） |
+| `packaging/deb/modsecurity/debian/` | `libmodsecurity3t64`、`libmodsecurity-dev` の定義（Ubuntu の定義が土台） |
+| `packaging/deb/libnginx-mod-http-modsecurity/debian/` | コネクタの定義（Ubuntu の定義が土台） |
+| `packaging/deb/modsecurity-crs/debian/` | `modsecurity-crs` の定義（独自） |
+| `site/` | 配信サイトの固定のファイル（トップページ、利用側の設定例） |
+| `scripts/` | ビルド、テスト、公開のスクリプト（下表） |
+| `scripts/container/` | コンテナの中で動くスクリプト |
+| `tests/regression/` | 回帰テストの設定と、既知の不一致の基準 |
+| `.github/workflows/` | GitHub Actions のワークフロー |
+| `docs/` | 文書 |
+
+## 2. スクリプト
+
+すべて、リポジトリの直下から実行します。作業用のディレクトリは既定で `work/`（git の管理外）です。
+
+| スクリプト | 内容 |
+|---|---|
+| `scripts/fetch-sources.sh <出力先>` | 上流のリリースファイルを取得し、署名とハッシュの両方で検証する |
+| `scripts/build-ubuntu.sh [作業先]` | Ubuntu 用のエンジンをビルドする（ライブラリの後にコネクタ） |
+| `scripts/build-crs.sh [作業先]` | CRS の rpm と deb を、同じ展開物から1回でビルドする |
+| `scripts/build-rhel.sh [作業先]` | `mod_security` を AlmaLinux 9 と Amazon Linux 2023 用にビルドする |
+| `scripts/make-test-key.sh <GnuPG のディレクトリ>` | テスト用の一時的な鍵を作る |
+| `scripts/build-repo.sh <GnuPG のディレクトリ> <鍵> [作業先] [公開済みのサイト]` | 署名付きのリポジトリ（配信サイト）を作る |
+| `scripts/test-ubuntu.sh [作業先]` | Ubuntu の導入テスト（Apache と nginx、新規と更新） |
+| `scripts/test-rhel.sh [作業先]` | RHEL 系の導入テスト（2 OS、新規と更新） |
+| `./scripts/regression-test.sh <組み合わせ> [作業先]` | CRS の回帰テスト |
+| `scripts/check-upstream.sh` | 上流の新しいリリースを検知し、`versions.env` を更新する |
+| `scripts/gen-versions-doc.sh [--check]` | `docs/versions.md` を作る（`--check` は一致の確認だけ） |
+| `scripts/lib/fetch-published.py <URL> <出力先>` | 公開済みのパッケージを取得する |
+
+ビルドとテストは、すべて対象 OS と同じ版のコンテナの中で行います（`ubuntu:24.04`、`almalinux:9`、`amazonlinux:2023`）。コンテナは毎回新しく作り、ビルド依存だけを入れます。GitHub Actions とクラウド環境は、同じスクリプトを使います。
+
+## 3. 手元での実行
+
+### クラウド環境
+
+セッションの始めに、準備用スクリプトが Docker を起動し、コンテナイメージを取得します。準備用スクリプトが動いていない場合は、Docker を起動します。
+
+```bash
+docker info >/dev/null 2>&1 || (dockerd >/tmp/dockerd.log 2>&1 &)
+```
+
+クラウド環境では、通信の中継の CA（`/root/.ccr/ca-bundle.crt`）があれば、スクリプトが自動でコンテナに渡します。
+
+一通り実行する例:
+
+```bash
+./scripts/build-ubuntu.sh && ./scripts/build-crs.sh && ./scripts/build-rhel.sh
+```
+
+```bash
+key=$(./scripts/make-test-key.sh work/gnupg-test) && SITE_BASE_URL=file:///site ./scripts/build-repo.sh work/gnupg-test "$key"
+```
+
+```bash
+./scripts/test-ubuntu.sh && ./scripts/test-rhel.sh
+```
+
+```bash
+./scripts/regression-test.sh ubuntu-apache
+```
+
+回帰テストは、許可の設定（`.claude/settings.json`）に合わせて、必ず `./scripts/regression-test.sh` の形で呼び出します。
+
+## 4. 設計の要点
+
+### 4.1 版と署名の検証
+
+- 上流のソースは、リリースに添付されたファイルだけを使います。CRS は署名付きの最小構成版を使います。
+- 署名は `versions.env` の指紋の鍵で検証し、SHA-256 は `versions.env` の値と直接比べます。
+- CRS の最小構成版には上流のハッシュファイルがないため、検知の時点で署名を検証したうえで、計算した値を記録します。
+
+### 4.2 自前の版が選ばれるようにする
+
+- 版の表記は、上流の版が同じ OS のパッケージより新しいと判定されるようにしています（`kkhs` は `amzn`、`el` より後ろに並ぶ）。
+- そのうえで、dnf はリポジトリの `priority=5`、apt は対象パッケージだけ `Pin-Priority: 900` で、このリポジトリを優先させます。Amazon Linux 2023 の OS のリポジトリは `priority=10` のため、優先度の設定は必須です。
+
+### 4.3 CRS の読み込み順序
+
+- RHEL 系は、OS の `mod_security.conf` が `modsecurity.d/*.conf`、`activated_rules/*.conf`、`local_rules/*.conf` を順に読み込みます。プラグインの読み込みは、`activated_rules` の中でファイル名の並び順を使い、`000-crs-plugins-before.conf`（数字は大文字より前）と `zzz-crs-plugins-after.conf`（小文字は大文字より後）で行います。OS の設定は変更しません。
+- Ubuntu は、`/usr/share/modsecurity-crs/owasp-crs.load` を Apache と nginx で共用します。ModSecurity v3 は `IncludeOptional` を使えないため、`Include` だけで書いています。プラグインのワイルドカードが常に一致するよう、CRS 同梱の `empty-*.conf` を置いています。
+- サイト固有の設定は、プラグイン用ディレクトリの `site-config.conf`、`site-before.conf`、`site-after.conf` に置きます。導入テストで、3つが順に読み込まれることを確認しています。
+
+### 4.4 公開済みのファイルは置き換えない
+
+公開のとき、配信サイトから公開済みのパッケージを取得し、新しいビルドと合わせてリポジトリを作り直します。同じファイル名のものは公開済みのほうを使います。パッケージを変えたときは、ビルド番号を上げます。
+
+### 4.5 テスト
+
+| 要件 | テスト | 内容 |
+|---|---|---|
+| TST-1 | 全テスト | 4つの組み合わせで行う |
+| TST-2 | `test-*.sh` | 一時的な鍵で署名したリポジトリから、署名の検証を有効にして導入する |
+| TST-3 | `test-*.sh` の `upgrade` | OS の同名パッケージを入れてから更新する |
+| TST-4 | `test-*.sh` | `apachectl configtest`、`nginx -t`、起動 |
+| TST-5 | `test-*.sh` | 検知のみで通って記録され、遮断で 403、通常の要求は 200 |
+| TST-6、TST-7 | `regression-test.sh` | 公式 CI と同じツールと設定、既知の差分の定義、基準との比較 |
+| TST-8 | `test-rhel.sh` | nginx を入れて停止した状態で導入し、nginx のパッケージ、設定、停止状態が変わらない |
+| TST-9 | `test-*.sh` | OS のリポジトリを有効にしたまま、自前の版が候補になり、自前のリポジトリから入る |
+| REL-1 | `test-rhel.sh` | 配信の rpm の署名を `rpm -K` で確認する。apt はリポジトリの署名を検証して導入する |
+
+### 4.6 GitHub Actions のセキュリティ
+
+- 利用する Action はコミット ID で固定しています。
+- ワークフローの既定の権限はなしにし、ジョブごとに必要な権限だけを与えています。
+- 署名と公開は、master だけで、実行環境 `github-pages` の承認の後に動きます。秘密鍵はその実行環境のシークレットからだけ読みます。
+- プルリクエストでは、公開のジョブは動かず、シークレットも使いません（`pull_request_target` は使いません）。
