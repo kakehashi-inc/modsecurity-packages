@@ -1,0 +1,19 @@
+name: env-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/env-check.yml
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Show runner
+        run: |
+          uname -a
+          cat /etc/os-release
