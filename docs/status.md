@@ -46,7 +46,7 @@
 
 ### テスト（フェーズ2、3）
 
-クラウド環境のコンテナで、すべて合格した。GitHub Actions でも、ビルド、導入テスト、回帰テストの本体が合格した。
+クラウド環境のコンテナと GitHub Actions の両方で、すべて合格した。
 
 | テスト | Ubuntu Apache | Ubuntu nginx | AlmaLinux 9 | Amazon Linux 2023 |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@
 
 - `.github/workflows/build.yml`: ビルド、導入テスト、回帰テスト、承認の後の署名と公開。
 - `.github/workflows/check-upstream.yml`: 毎日の上流の検知、`versions.env` のコミット、`build` の起動、定期実行の無効化の防止。
+- CRS の新しい版を検知したときは、その版の公式 CI が使う go-ftw（チェックサムを検証）と albedo の版にも合わせる。
 - 署名: rpm はパッケージとリポジトリの情報（`repomd.xml.asc`）の両方、apt はリポジトリ（`InRelease`、`Release.gpg`）に署名する。
 - 公開: 公開済みのパッケージを配信サイトから取得し、新しい版と合わせて各パッケージ3つまで残す。公開済みのファイルは置き換えない。デバッグ情報のパッケージは載せない。
 - 公開のジョブは、リポジトリ変数 `PUBLISH_ENABLED` が `true` になるまで動かない（保護のない実行環境が自動で作られるのを防ぐため）。
