@@ -1,0 +1,3 @@
+Package: libapache2-mod-security2 libmodsecurity3t64 libmodsecurity-dev libnginx-mod-http-modsecurity modsecurity-crs
+Pin: release o=modsecurity-packages
+Pin-Priority: 900

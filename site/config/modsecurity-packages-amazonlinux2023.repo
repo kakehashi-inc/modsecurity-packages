@@ -1,0 +1,8 @@
+[modsecurity-packages]
+name=modsecurity-packages for Amazon Linux 2023
+baseurl=@BASE_URL@/amazonlinux/2023/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=@BASE_URL@/modsecurity-packages.asc
+priority=5

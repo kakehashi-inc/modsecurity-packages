@@ -1,0 +1,5 @@
+Types: deb
+URIs: @BASE_URL@/ubuntu
+Suites: noble
+Components: main
+Signed-By: /etc/apt/keyrings/modsecurity-packages.asc
