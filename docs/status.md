@@ -87,7 +87,11 @@
 ### ライセンス
 
 - 上流: ModSecurity v2、v3、コネクタ、CRS はいずれも Apache-2.0
-- RHEL系の定義: Fedora 由来（AlmaLinux、Amazon Linux とも）。spec の `License:` は成果物のライセンスで、spec ファイル自体には記載がない。Fedora の貢献者契約（FPCA）では、ライセンスの明示がない貢献は MIT とされていると理解しているが、Fedora の公式ページが自動取得を拒否したため原文では確認できていない
+- RHEL系の定義: Fedora 由来（AlmaLinux、Amazon Linux とも。Amazon Linux の changelog に Fedora 42 の定義を取り込んだ記録がある）。spec の `License:` は成果物のライセンスで、spec ファイル自体には記載がない。Fedora の貢献者契約（FPCA）では、ライセンスの明示がない貢献は MIT とされていると理解しているが、原文は未確認（自動取得が拒否されるため、ブラウザで確認する）
+  - FPCA: https://docs.fedoraproject.org/en-US/legal/fpca/
+  - `License:` 欄の意味: https://docs.fedoraproject.org/en-US/legal/license-field/
+  - Fedora の `mod_security` の定義: https://src.fedoraproject.org/rpms/mod_security
+  - Amazon Linux 2023 の定義は公開の git がなく、配布元の SRPM（`mod_security-2.9.15-1.amzn2023.0.1.src.rpm`）から取り出した
 - Ubuntu の定義（`debian/copyright` の `Files: debian/*`）:
   - `modsecurity-apache`: ASLv2
   - `modsecurity`（v3）: Apache-2.0
