@@ -28,7 +28,9 @@
 
 ## 未解決事項（依頼者の判断が必要）
 
-- AlmaLinux 9 と Amazon Linux 2023 には、nginx が未起動で入っているサーバが多いが、起動しているサーバもある（依頼者による）。要件8章では両 OS の nginx は対象外。起動している nginx にも ModSecurity を入れるか（要件の変更）の判断待ち。入れる場合は、両 OS 向けに v3 ライブラリとコネクタの rpm を作る。両 OS の配布元に `nginx-mod-devel` とビルド依存はそろっているが、`libmodsecurity` とコネクタの OS の定義はない（PKG-3 の土台がない）。
+- 対象の組み合わせを6つに広げる（依頼者の指示）。AlmaLinux 9 と Amazon Linux 2023 は条件が同じで、nginx が入っていて未起動のサーバ（Apache 用だけを入れる。対応済み）と、nginx が稼働しているサーバ（nginx 用を入れる。未対応）がある。nginx の版は AlmaLinux 9 が 1.20.1、Amazon Linux 2023 が 1.30.7（OS 標準）。要件の文書（8章、9章、12章）はまだ4つの組み合わせのまま。
+- RHEL 系の nginx 用の方針: v3 ライブラリとコネクタは Fedora の定義（`libmodsecurity`、`nginx-mod-modsecurity`）を土台にする。CRS は、Apache 用の `mod_security_crs` をいまのまま残し、nginx 用を独立したパッケージ（ルール本体を含み、設定は `/etc/nginx/` の下）として新しく作る。nginx 用の CRS のパッケージ名は依頼者の確認待ち（候補 `nginx-mod-modsecurity-crs`）。
+- Ubuntu で Apache と nginx を同時に起動するサーバはない（依頼者による）。Ubuntu の CRS は共用の `modsecurity-crs`（`/usr/share/modsecurity-crs/`、`/etc/modsecurity/crs/`）のままとする。
 
 - リポジトリ自身のファイル（`scripts/`、`.github/`、`tests/`、`site/`、`docs/`）のライセンスを決めていない（`docs/licenses.md` の3章）。
 - 独自に書いた CRS の deb の定義（`packaging/deb/modsecurity-crs/debian/`）のライセンスを、上流に合わせて Apache-2.0 とした。これでよいか。
