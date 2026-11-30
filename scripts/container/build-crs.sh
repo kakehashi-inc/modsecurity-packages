@@ -20,7 +20,7 @@ SRC=$BUILD/coreruleset-$VERSION
 # rpm: the same tarball and tree are used as the rpm source.
 TOP=$BUILD/rpmbuild
 mkdir -p "$TOP"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
-cp "$TARBALL" /repo/packaging/rpm/mod_security_crs/*.conf "$TOP/SOURCES/"
+cp "$TARBALL" /repo/packaging/rpm/mod_security_crs/*.conf /repo/packaging/rpm/mod_security_crs/*.load "$TOP/SOURCES/"
 cp /repo/packaging/rpm/mod_security_crs/mod_security_crs.spec "$TOP/SPECS/"
 rpmbuild -bb --nodeps \
     --define "_topdir $TOP" \

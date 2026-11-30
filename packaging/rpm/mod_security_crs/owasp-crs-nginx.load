@@ -1,0 +1,10 @@
+# Loads OWASP CRS for libmodsecurity (nginx). libmodsecurity cannot use
+# IncludeOptional, so every included path must exist; the plugins directory
+# always contains the empty-*.conf files shipped with CRS.
+Include /etc/nginx/modsecurity_crs/crs-setup.conf
+Include /etc/nginx/modsecurity_crs/plugins/*-config.conf
+Include /etc/nginx/modsecurity_crs/plugins/*-before.conf
+Include /etc/nginx/modsecurity_crs/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+Include /usr/share/mod_security_crs-nginx/rules/*.conf
+Include /etc/nginx/modsecurity_crs/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+Include /etc/nginx/modsecurity_crs/plugins/*-after.conf
