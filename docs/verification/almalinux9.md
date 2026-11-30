@@ -18,6 +18,16 @@ tar czf /root/modsecurity-backup-$(date +%Y%m%d).tar.gz /etc/httpd/conf.d/mod_se
 rpm -qa 'mod_security*' | sort > /root/modsecurity-before.txt
 ```
 
+nginx が入っている場合は、nginx のパッケージと設定の状態も記録します（4.6で比べます）。
+
+```bash
+rpm -qa 'nginx*' | sort > /root/nginx-packages-before.txt
+```
+
+```bash
+find /etc/nginx -type f -exec sha256sum {} + | sort > /root/nginx-config-before.txt
+```
+
 ## 2. 検知のみにする
 
 ```bash
@@ -39,6 +49,12 @@ dnf install mod_security mod_security_crs
 ```
 
 更新の場合:
+
+本番サーバと同じく版を固定している場合は、先に固定を外します。
+
+```bash
+dnf versionlock delete 'mod_security*'
+```
 
 ```bash
 dnf upgrade 'mod_security*'
@@ -132,11 +148,21 @@ apachectl configtest && systemctl reload httpd
 
 ### 4.6 nginx が入っている場合
 
-nginx が入っている検証サーバでは、nginx のパッケージと設定が変わっていないことを確認します。
+nginx が入っている検証サーバでは、nginx のパッケージと設定が導入の前から変わっていないこと、nginx が起動していないことを確認します。どちらの `diff` も何も表示しなければ変わっていません。
 
 ```bash
-rpm -V $(rpm -qa 'nginx*') && echo unchanged
+rpm -qa 'nginx*' | sort | diff /root/nginx-packages-before.txt -
 ```
+
+```bash
+find /etc/nginx -type f -exec sha256sum {} + | sort | diff /root/nginx-config-before.txt -
+```
+
+```bash
+systemctl is-active nginx
+```
+
+`inactive` と表示されることを確認します。
 
 ## 5. 切り戻しの確認（任意）
 

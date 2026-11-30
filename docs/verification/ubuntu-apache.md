@@ -18,26 +18,34 @@ tar czf /root/modsecurity-backup-$(date +%Y%m%d).tar.gz /etc/modsecurity /etc/ap
 dpkg-query -W libapache2-mod-security2 modsecurity-crs > /root/modsecurity-before.txt
 ```
 
-## 2. 導入または更新
+## 2. 検知のみにする
 
-リポジトリを登録していない場合は、[../install/ubuntu-apache.md](../install/ubuntu-apache.md) の1章のとおり登録します。
+更新の場合は、新しい版を読み込む前に検知のみにします。新規の場合、`/etc/modsecurity/modsecurity.conf` はまだなく、エンジンは動いていません。
+
+```bash
+test -f /etc/modsecurity/modsecurity.conf && sed -i 's/^SecRuleEngine .*/SecRuleEngine DetectionOnly/' /etc/modsecurity/modsecurity.conf
+```
+
+```bash
+apache2ctl configtest && systemctl reload apache2
+```
+
+## 3. 導入または更新
+
+リポジトリを登録していない場合は、[../install/ubuntu-apache.md](../install/ubuntu-apache.md) の1章のとおり登録します。本番サーバと同じく版を固定している場合は、先に固定を外します。
+
+```bash
+apt-mark unhold libapache2-mod-security2 modsecurity-crs
+```
 
 ```bash
 apt update && apt install libapache2-mod-security2 modsecurity-crs
 ```
 
-本番サーバで版を固定している構成と同じにする場合は、検証サーバでも固定を外してから実行します（`apt-mark unhold`）。
-
-## 3. 検知のみにする
-
-新規の場合は、推奨の設定から作ります。
+新規の場合は、検知のみの推奨の設定から作ります。
 
 ```bash
 test -f /etc/modsecurity/modsecurity.conf || cp /etc/modsecurity/modsecurity.conf-recommended /etc/modsecurity/modsecurity.conf
-```
-
-```bash
-sed -i 's/^SecRuleEngine .*/SecRuleEngine DetectionOnly/' /etc/modsecurity/modsecurity.conf
 ```
 
 ## 4. 導入後の確認
@@ -122,7 +130,7 @@ apache2ctl configtest && systemctl reload apache2
 
 ## 5. 切り戻しの確認（任意）
 
-本番サーバで問題が起きたときに備え、検証サーバで切り戻しを試しておきます。手順は [../install/update-and-rollback.md](../install/update-and-rollback.md) の4章です。試した後は、2章から確認し直します。
+本番サーバで問題が起きたときに備え、検証サーバで切り戻しを試しておきます。手順は [../install/update-and-rollback.md](../install/update-and-rollback.md) の4章です。試した後は、3章から確認し直します。
 
 ## 6. 本番サーバへの適用
 

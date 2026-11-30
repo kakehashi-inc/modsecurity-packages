@@ -2,6 +2,8 @@
 
 公開された新しい版を、検証サーバで確認してから本番サーバへ適用する手順と、版の固定、切り戻しの手順です。全 OS 共通の流れと、OS ごとのコマンドを示します。コマンドはすべて root で実行します。
 
+以下の `<...の版>` は、パッケージごとに違う値です。たとえば RHEL 系の `mod_security` の版には OS の名前（`.el9`、`.amzn2023`）が付きますが、`mod_security_crs` の版には付きません。現在の版は [../versions.md](../versions.md) にあります。
+
 ## 1. 更新の流れ
 
 1. 上流の新しいリリースは自動で検知され、ビルドとテストの後、公開の承認待ちで止まります（[../operations/publishing.md](../operations/publishing.md)）。
@@ -43,8 +45,10 @@ apt-mark hold libapache2-mod-security2 modsecurity-crs
 
 ### Ubuntu 24.04（nginx）
 
+`libmodsecurity-dev` はライブラリと同じ版でなければならないため、一緒に固定します。
+
 ```bash
-apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
 固定の確認は、`dnf versionlock list` または `apt-mark showhold` で行います。
@@ -55,17 +59,17 @@ apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
 
 ### AlmaLinux 9、Amazon Linux 2023
 
-検証サーバで確認した版を指定します。例は AlmaLinux 9 です（Amazon Linux 2023 は `.el9` が `.amzn2023` になります）。
+検証サーバで `rpm -q mod_security mod_security_crs` が表示した版を指定します。
 
 ```bash
 dnf versionlock delete 'mod_security*'
 ```
 
 ```bash
-dnf upgrade mod_security-<版> mod_security_crs-<版>
+dnf upgrade mod_security-<mod_securityの版> mod_security_crs-<mod_security_crsの版>
 ```
 
-`<版>` は、検証サーバで `rpm -q mod_security mod_security_crs` が表示した版です（例: `mod_security-2.9.15-1.kkhs.el9` なら `2.9.15-1.kkhs.el9`）。`mod_security-mlogc` が入っている場合は、同じ版の `mod_security-mlogc-<版>` も指定します。
+`mod_security-mlogc` が入っている場合は、`mod_security-mlogc-<mod_securityの版>` も指定します。
 
 ```bash
 apachectl configtest && systemctl restart httpd
@@ -77,15 +81,15 @@ dnf versionlock add 'mod_security*'
 
 ### Ubuntu 24.04（Apache）
 
+検証サーバで `dpkg-query -W libapache2-mod-security2 modsecurity-crs` が表示した版を指定します。
+
 ```bash
 apt-mark unhold libapache2-mod-security2 modsecurity-crs
 ```
 
 ```bash
-apt update && apt install libapache2-mod-security2=<版> modsecurity-crs=<版>
+apt update && apt install libapache2-mod-security2=<libapache2-mod-security2の版> modsecurity-crs=<modsecurity-crsの版>
 ```
-
-`<版>` は、検証サーバで `dpkg-query -W libapache2-mod-security2 modsecurity-crs` が表示した版です。
 
 ```bash
 apache2ctl configtest && systemctl restart apache2
@@ -97,12 +101,14 @@ apt-mark hold libapache2-mod-security2 modsecurity-crs
 
 ### Ubuntu 24.04（nginx）
 
+検証サーバで `dpkg-query -W libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs` が表示した版を指定します。`libmodsecurity-dev` の版は `libmodsecurity3t64` と同じです。
+
 ```bash
-apt-mark unhold libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+apt-mark unhold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
 ```bash
-apt update && apt install libnginx-mod-http-modsecurity=<版> libmodsecurity3t64=<版> modsecurity-crs=<版>
+apt update && apt install libnginx-mod-http-modsecurity=<コネクタの版> libmodsecurity3t64=<ライブラリの版> libmodsecurity-dev=<ライブラリの版> modsecurity-crs=<modsecurity-crsの版>
 ```
 
 ```bash
@@ -110,7 +116,7 @@ nginx -t && systemctl restart nginx
 ```
 
 ```bash
-apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
 適用後の確認は、検証サーバの手順のうち「導入後の確認」と同じことを行います。
@@ -132,22 +138,26 @@ dnf versionlock delete 'mod_security*'
 ```
 
 ```bash
-dnf downgrade mod_security-<前の版> mod_security_crs-<前の版>
+dnf downgrade mod_security-<前のmod_securityの版> mod_security_crs-<前のmod_security_crsの版>
 ```
+
+`mod_security-mlogc` が入っている場合は、`mod_security-mlogc-<前のmod_securityの版>` も指定します。
 
 ```bash
 apachectl configtest && systemctl restart httpd
 ```
 
-### Ubuntu 24.04
+```bash
+dnf versionlock add 'mod_security*'
+```
+
+### Ubuntu 24.04（Apache）
 
 利用できる版を確認します。
 
 ```bash
-apt-cache madison libapache2-mod-security2 libmodsecurity3t64 libnginx-mod-http-modsecurity modsecurity-crs
+apt-cache madison libapache2-mod-security2 modsecurity-crs
 ```
-
-固定を外してから、版を指定して入れ直します（Apache の例）。
 
 ```bash
 apt-mark unhold libapache2-mod-security2 modsecurity-crs
@@ -157,9 +167,35 @@ apt-mark unhold libapache2-mod-security2 modsecurity-crs
 apt install --allow-downgrades libapache2-mod-security2=<前の版> modsecurity-crs=<前の版>
 ```
 
-nginx の場合は、`libnginx-mod-http-modsecurity`、`libmodsecurity3t64`、`modsecurity-crs` を同じ操作で戻します。
+```bash
+apache2ctl configtest && systemctl restart apache2
+```
 
-戻した後に、2章のとおり版を固定します。
+```bash
+apt-mark hold libapache2-mod-security2 modsecurity-crs
+```
+
+### Ubuntu 24.04（nginx）
+
+```bash
+apt-cache madison libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
+```
+
+```bash
+apt-mark unhold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
+```
+
+```bash
+apt install --allow-downgrades libnginx-mod-http-modsecurity=<前のコネクタの版> libmodsecurity3t64=<前のライブラリの版> libmodsecurity-dev=<前のライブラリの版> modsecurity-crs=<前のmodsecurity-crsの版>
+```
+
+```bash
+nginx -t && systemctl restart nginx
+```
+
+```bash
+apt-mark hold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
+```
 
 ## 5. OS の版に戻す
 
@@ -171,15 +207,17 @@ nginx の場合は、`libnginx-mod-http-modsecurity`、`libmodsecurity3t64`、`m
 dnf versionlock delete 'mod_security*'
 ```
 
+`distro-sync` は、有効なリポジトリにある版へそろえます。OS の版が上流の版で同じ場合（Amazon Linux 2023）でも戻せます。
+
 ```bash
-dnf --disablerepo=modsecurity-packages downgrade 'mod_security*'
+dnf --disablerepo=modsecurity-packages distro-sync 'mod_security*'
 ```
 
 ```bash
 rm /etc/yum.repos.d/modsecurity-packages.repo
 ```
 
-`.rpmnew` と `.rpmsave` を確認し、`crs-setup.conf` を控えから戻します。OS の設定は遮断（`SecRuleEngine On`）が既定です。`local_rules/00-engine-mode.conf` は OS の版でも有効です。
+`find /etc/httpd -name '*.rpmnew' -o -name '*.rpmsave'` で残ったファイルを確認し、`crs-setup.conf` を控えから戻します。OS の設定は遮断（`SecRuleEngine On`）が既定です。`local_rules/00-engine-mode.conf` は OS の版でも有効です。
 
 ```bash
 apachectl configtest && systemctl restart httpd
@@ -208,10 +246,10 @@ apt-mark unhold libapache2-mod-security2 modsecurity-crs
 ```
 
 ```bash
-apt install --allow-downgrades libapache2-mod-security2=<OS の版> modsecurity-crs=<OS の版>
+apt install --allow-downgrades libapache2-mod-security2=<OSの版> modsecurity-crs=<OSの版>
 ```
 
-nginx の場合は、`libnginx-mod-http-modsecurity`、`libmodsecurity3t64`、`modsecurity-crs` を同じ操作で戻します。設定ファイルの置き換えを尋ねられたら、`crs-setup.conf` は OS の版（`Y`）にします。
+nginx の場合は、`libnginx-mod-http-modsecurity`、`libmodsecurity3t64`、`libmodsecurity-dev`、`modsecurity-crs` を同じ操作で戻します。設定ファイルの置き換えを尋ねられたら、`crs-setup.conf` は OS の版（`Y`）にします。nginx で `modsecurity_includes.conf` が `/usr/share/modsecurity-crs/owasp-crs.load` を読み込んでいる場合、OS の CRS 3.3 のこのファイルは ModSecurity v3 で読めないため、読み込み方を控えのとおりに戻します。
 
 ```bash
 rm /etc/apt/keyrings/modsecurity-packages.asc
@@ -237,6 +275,12 @@ rpm -e gpg-pubkey-<ID>-<日付>
 
 ```bash
 rpm --import https://kakehashi-inc.github.io/modsecurity-packages/modsecurity-packages.asc
+```
+
+リポジトリの情報の署名（`repo_gpgcheck=1`）の検証に使う鍵は、dnf がキャッシュに別に持っています。キャッシュを消して取り込み直します。
+
+```bash
+dnf clean all && dnf makecache
 ```
 
 ### Ubuntu 24.04

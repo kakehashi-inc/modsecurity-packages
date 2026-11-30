@@ -58,11 +58,13 @@ server {
 
 ### 2.3 検知をエラーログに出す
 
-nginx のエラーログは、既定では `error` 以上だけを記録します。検知のみのときの検知（警告）は記録されません。検知をエラーログで見るには、`http` または `server` ブロックの `error_log` の段階を `warn` にします。
+nginx のエラーログは、既定では `error` 以上だけを記録します。コネクタは検知を `info` の段階で記録するため、検知のみのときの検知は記録されません（遮断は `error` で記録されます）。検知をエラーログで見るには、`http` または `server` ブロックの `error_log` の段階を `info` にします。
 
 ```nginx
-error_log /var/log/nginx/error.log warn;
+error_log /var/log/nginx/error.log info;
 ```
+
+`info` にすると、nginx 自身の情報の記録も増えます。
 
 監査ログ（`/var/log/nginx/modsec_audit.log`）には、段階の設定にかかわらず記録されます。
 
@@ -103,7 +105,7 @@ tar czf /root/modsecurity-backup-$(date +%Y%m%d).tar.gz /etc/nginx /etc/modsecur
 1章のとおりリポジトリを登録してから、更新します。
 
 ```bash
-apt install libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+apt install libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
 設定ファイルを書き換えていた場合は、置き換えるかを尋ねられます。
@@ -118,7 +120,7 @@ apt install libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
 
 1. 控えの古い `crs-setup.conf` で変えていた設定を、CRS 4 の書式で `/etc/modsecurity/crs/plugins/site-config.conf` に書きます（4章）。
 2. 除外ルールが CRS 4 で廃止や番号変更になったルールを参照していないか確認し、4章の置き場所へ移すことを勧めます。
-3. `modsecurity_includes.conf` で CRS の行（`/usr/share/modsecurity-crs/owasp-crs.load`）が有効か確認します。
+3. `modsecurity_includes.conf` の CRS の読み込みを、`include /usr/share/modsecurity-crs/owasp-crs.load` の1行だけにします。OS の CRS 3.3 の `owasp-crs.load` は ModSecurity v3 で読めない `IncludeOptional` を含むため、`crs-setup.conf` や `rules/*.conf` を直接読み込む行を書いていた場合は、削除します。残すとルールが二重に読み込まれ、`nginx -t` がエラーになります。
 
 ```bash
 nginx -t && systemctl restart nginx
@@ -183,7 +185,7 @@ nginx -t && systemctl reload nginx
 
 | ファイル | 内容 |
 |---|---|
-| `/var/log/nginx/error.log` | 遮断。検知（警告）は `error_log` の段階を `warn` 以下にしたときだけ（2.3） |
+| `/var/log/nginx/error.log` | 遮断。検知は `error_log` の段階を `info` 以下にしたときだけ（2.3） |
 | `/var/log/nginx/modsec_audit.log` | 監査ログ（要求と応答の詳細、検知したルール） |
 
 ## 5. nginx での注意

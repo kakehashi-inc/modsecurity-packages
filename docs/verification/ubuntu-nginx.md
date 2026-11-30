@@ -15,34 +15,44 @@ tar czf /root/modsecurity-backup-$(date +%Y%m%d).tar.gz /etc/nginx /etc/modsecur
 ```
 
 ```bash
-dpkg-query -W libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs > /root/modsecurity-before.txt
+dpkg-query -W libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs > /root/modsecurity-before.txt
 ```
 
-## 2. 導入または更新
+## 2. 検知のみにする
 
-リポジトリを登録していない場合は、[../install/ubuntu-nginx.md](../install/ubuntu-nginx.md) の1章のとおり登録します。
+更新の場合は、新しい版を読み込む前に検知のみにします。新規の場合、`/etc/nginx/modsecurity.conf` は導入時に検知のみの設定で置かれます。
 
 ```bash
-apt update && apt install libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+test -f /etc/nginx/modsecurity.conf && sed -i 's/^SecRuleEngine .*/SecRuleEngine DetectionOnly/' /etc/nginx/modsecurity.conf
+```
+
+```bash
+nginx -t && systemctl reload nginx
+```
+
+## 3. 導入または更新
+
+リポジトリを登録していない場合は、[../install/ubuntu-nginx.md](../install/ubuntu-nginx.md) の1章のとおり登録します。本番サーバと同じく版を固定している場合は、先に固定を外します。
+
+```bash
+apt-mark unhold libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
+```
+
+```bash
+apt update && apt install libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
 新規の場合は、[../install/ubuntu-nginx.md](../install/ubuntu-nginx.md) の2.1から2.3のとおり、CRS の読み込み、サーバ設定での有効化、エラーログの段階を設定します。
-
-## 3. 検知のみにする
-
-```bash
-sed -i 's/^SecRuleEngine .*/SecRuleEngine DetectionOnly/' /etc/nginx/modsecurity.conf
-```
 
 ## 4. 導入後の確認
 
 ### 4.1 版と取得元
 
 ```bash
-apt-cache policy libnginx-mod-http-modsecurity libmodsecurity3t64 modsecurity-crs
+apt-cache policy libnginx-mod-http-modsecurity libmodsecurity3t64 libmodsecurity-dev modsecurity-crs
 ```
 
-3つとも `Installed:` が `+kkhs` を含む版であることを確認します。表示された版を、本番サーバへ適用する版として記録します。
+4つとも `Installed:` が `+kkhs` を含む版であることを確認します。表示された版を、本番サーバへ適用する版として記録します。
 
 ### 4.2 設定チェックと起動
 
@@ -78,7 +88,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: localhost' 'http://127.0.0.1/
 grep -oE 'id "9[0-9]{5}"' /var/log/nginx/modsec_audit.log | tail -20 | sort | uniq -c
 ```
 
-`941xxx`（XSS）、`942xxx`（SQL インジェクション）、`949110`（しきい値超過）などが記録されていれば、CRS が動いています。エラーログの段階を `warn` にしている場合は、`/var/log/nginx/error.log` にも記録されます。
+`941xxx`（XSS）、`942xxx`（SQL インジェクション）、`949110`（しきい値超過）などが記録されていれば、CRS が動いています。エラーログの段階を `info` にしている場合は、`/var/log/nginx/error.log` にも記録されます。
 
 ### 4.4 遮断の動作
 
@@ -118,7 +128,7 @@ nginx -t && systemctl reload nginx
 
 ## 5. 切り戻しの確認（任意）
 
-本番サーバで問題が起きたときに備え、検証サーバで切り戻しを試しておきます。手順は [../install/update-and-rollback.md](../install/update-and-rollback.md) の4章です。試した後は、2章から確認し直します。
+本番サーバで問題が起きたときに備え、検証サーバで切り戻しを試しておきます。手順は [../install/update-and-rollback.md](../install/update-and-rollback.md) の4章です。試した後は、3章から確認し直します。
 
 ## 6. 本番サーバへの適用
 

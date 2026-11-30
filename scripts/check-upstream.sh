@@ -89,6 +89,26 @@ if [ "$CRS_CHANGED" = true ]; then
     commit=$(git ls-remote "https://github.com/coreruleset/coreruleset.git" "refs/tags/v$v^{}" | awk '{print $1}')
     [ -n "$commit" ] || commit=$(git ls-remote "https://github.com/coreruleset/coreruleset.git" "refs/tags/v$v" | awk '{print $1}')
     set_var CRS_TESTS_COMMIT "$commit"
+
+    # Follow the regression test tools pinned by the official CI of this CRS
+    # release (TST-6).
+    git clone -q --depth 1 --branch "v$v" https://github.com/coreruleset/coreruleset.git "$TMP/crs" 2>/dev/null
+    ftw=$(grep -E "^\s*GO_FTW_VERSION:" "$TMP/crs/.github/workflows/test.yml" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" | head -1)
+    albedo=$(grep -oE "ghcr.io/coreruleset/albedo:[^ \"']+" "$TMP/crs/tests/docker-compose.yml" | head -1)
+    if [ -n "$ftw" ] && [ "$ftw" != "$GO_FTW_VERSION" ]; then
+        base="https://github.com/coreruleset/go-ftw/releases/download/v$ftw"
+        curl -fsSL --retry 3 -o "$TMP/ftw.tgz" "$base/ftw_${ftw}_linux_amd64.tar.gz"
+        curl -fsSL --retry 3 -o "$TMP/ftw-checksums.txt" "$base/ftw-checksums.txt"
+        sha=$(sha256sum "$TMP/ftw.tgz" | awk '{print $1}')
+        grep -q "^$sha  ftw_${ftw}_linux_amd64.tar.gz$" "$TMP/ftw-checksums.txt" || { echo "go-ftw checksum mismatch" >&2; exit 1; }
+        set_var GO_FTW_VERSION "$ftw"
+        set_var GO_FTW_SHA256 "$sha"
+        echo "GO_FTW_VERSION: $GO_FTW_VERSION -> $ftw"
+    fi
+    if [ -n "$albedo" ] && [ "$albedo" != "$ALBEDO_IMAGE" ]; then
+        set_var ALBEDO_IMAGE "$albedo"
+        echo "ALBEDO_IMAGE: $ALBEDO_IMAGE -> $albedo"
+    fi
 fi
 
 # The connector is built against libmodsecurity and the Ubuntu nginx ABI, so

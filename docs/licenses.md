@@ -4,7 +4,7 @@
 
 | 対象 | ライセンス | 配布物での同梱 |
 |---|---|---|
-| ModSecurity v2 | Apache-2.0 | rpm: `/usr/share/doc/mod_security/LICENSE`、`NOTICE`。deb: `/usr/share/doc/libapache2-mod-security2/copyright` |
+| ModSecurity v2 | Apache-2.0 | rpm: `/usr/share/doc/mod_security/LICENSE`、`NOTICE`。deb: `/usr/share/doc/libapache2-mod-security2/copyright`、`NOTICE` |
 | ModSecurity v3（libmodsecurity） | Apache-2.0 | deb: `/usr/share/doc/libmodsecurity3t64/copyright` |
 | ModSecurity-nginx コネクタ | Apache-2.0 | deb: `/usr/share/doc/libnginx-mod-http-modsecurity/copyright` |
 | OWASP CRS | Apache-2.0 | rpm: `/usr/share/licenses/mod_security_crs/LICENSE`。deb: `/usr/share/doc/modsecurity-crs/copyright` |

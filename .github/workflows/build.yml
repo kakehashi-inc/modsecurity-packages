@@ -32,10 +32,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   PAGES_URL: https://kakehashi-inc.github.io/modsecurity-packages
 
@@ -133,6 +129,11 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    # Only the newest run waits for approval: a newer run that reaches this
+    # job cancels an older one that is still waiting.
+    concurrency:
+      group: publish
+      cancel-in-progress: true
     permissions:
       contents: read
       pages: write

@@ -9,13 +9,17 @@ AlmaLinux 9 の OS 標準の Apache（httpd）に、このリポジトリの `mo
 ### 公開鍵
 
 ```bash
-rpm --import https://kakehashi-inc.github.io/modsecurity-packages/modsecurity-packages.asc
+curl -fsSL -o /tmp/modsecurity-packages.asc https://kakehashi-inc.github.io/modsecurity-packages/modsecurity-packages.asc
 ```
 
-取り込んだ鍵の指紋を、このリポジトリの `keys/modsecurity-packages.asc` と照合します。
+鍵の指紋を、このリポジトリの `keys/modsecurity-packages.asc` と照合します。
 
 ```bash
-rpm -q gpg-pubkey --qf '%{NAME}-%{VERSION}-%{RELEASE}\t%{SUMMARY}\n' | grep modsecurity-packages
+gpg --show-keys --with-fingerprint /tmp/modsecurity-packages.asc
+```
+
+```bash
+rpm --import /tmp/modsecurity-packages.asc
 ```
 
 ### リポジトリの定義
@@ -111,7 +115,7 @@ dnf upgrade 'mod_security*'
 CRS 3.3 と 4 では `crs-setup.conf` の書式と変数名が違います。`crs-setup.conf` を書き換えていた場合、rpm は書き換えた方を残し、新しい版を `.rpmnew` として置きます。
 
 ```bash
-find /etc/httpd/modsecurity.d -name '*.rpmnew' -o -name '*.rpmsave'
+find /etc/httpd -name '*.rpmnew' -o -name '*.rpmsave'
 ```
 
 `crs-setup.conf.rpmnew` がある場合は、次のようにします。

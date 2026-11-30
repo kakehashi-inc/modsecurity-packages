@@ -33,7 +33,7 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 
 公開した後は、[../install/update-and-rollback.md](../install/update-and-rollback.md) のとおり、検証サーバで確認してから本番サーバに適用します。
 
-承認せずに放置した実行は、次の実行が承認待ちになった時点で取り消されます。公開しない場合は「Reject」を押します。
+承認待ちは、常に最新の実行の1つだけです。承認せずに放置した実行は、次の実行が公開のジョブに進んだ時点で取り消されます。公開しない場合は「Reject」を押します。
 
 ## 3. 初回の公開の前に必要なこと
 
@@ -60,7 +60,7 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 |---|---|
 | `*_VERSION` | 上流の版 |
 | `*_SHA256` | 上流のリリースファイルの SHA-256（署名の検証と合わせて確認する） |
-| `*_BUILD` | ビルド番号。rpm は `<版>-<ビルド番号>.kkhs.<OS>`、deb は `<版>-1+kkhs<ビルド番号>` になる |
+| `*_BUILD` | ビルド番号。`mod_security` の rpm は `<版>-<ビルド番号>.kkhs.<OS>`、`mod_security_crs` の rpm は `<版>-<ビルド番号>.kkhs`（OS の名前なし）、deb は `<版>-1+kkhs<ビルド番号>` になる |
 
 - 上流の版が変わると、`check-upstream` がビルド番号を 1 に戻します。
 - libmodsecurity の版、または Ubuntu の nginx の ABI が変わると、`check-upstream` がコネクタのビルド番号を上げます。

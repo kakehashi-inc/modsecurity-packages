@@ -1,4 +1,4 @@
-# Known mismatches of the CRS 4.25.2 regression tests on Ubuntu 24.04 nginx
-# (libmodsecurity 3.0.17, connector 1.0.4), after applying nginx-overrides.yaml.
+# Known mismatches of the CRS regression tests on Ubuntu 24.04 nginx (libmodsecurity and the connector),
+# after applying the official overrides file.
 # Format: <test-id>  # reason
 920100-4  # nginx 1.24.0 rejects "CONNECT 1.2.3.4:80" with 400 before CRS runs; the override expects 405 (nginx 1.30.3 and later)
