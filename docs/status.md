@@ -116,15 +116,15 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 6. コンテナイメージは公式ミラー（`public.ecr.aws`）から取得し、Docker Hub の取得制限を避ける
 7. 上流の検知（CI-1）は、Actions では REST、クラウド環境では `git ls-remote` を使う。CRS のハッシュは GitHub のアセット digest から取る
 8. RHEL系の `debuginfo`、`debugsource` は配信サイトに置かない（PKG-13）
-9. mlogc（監査ログの転送プログラム）は使わない。RHEL系は定義にある `--without mlogc` でビルドし、`mod_security-mlogc` を作らない
+9. mlogc（監査ログの転送プログラム）は使わない。Ubuntu では `libapache2-mod-security2` に `/usr/bin/mlogc` が含まれるが、OS の定義どおり残し、転送の設定をしないことで使わない。RHEL系の扱いは依頼者の判断待ち
+10. 回帰テストは `scripts/regression-test.sh` 1本にまとめる。go-ftw の取得、版の定義ファイルに記録したハッシュでの検証、実行までを中で行う。このスクリプトだけを `.claude/settings.json` の `permissions.allow` で許可している（`Bash(./scripts/regression-test.sh *)`）。必ず `./scripts/regression-test.sh` の形で呼び出す
 
 ## 未解決事項
 
 - H-7: ライセンスの扱い（依頼者の判断）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
-- Ubuntu の `libapache2-mod-security2` に含まれる `/usr/bin/mlogc` を外すか（推奨は外す。依頼者の判断）
+- RHEL系で `mod_security-mlogc` を OS の定義どおり作って配信するか、`--without mlogc` で作らないか（依頼者の判断）
 - CRS の deb を PKG-3 の例外として独自に書くか（推奨は独自に書く。依頼者の判断、H-7）
-- 回帰テスト用スクリプト1本を `.claude/settings.json` の許可ルールに加えるか（依頼者の判断）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
 ## 準備用スクリプトの案
