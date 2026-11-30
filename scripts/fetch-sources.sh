@@ -36,8 +36,9 @@ verify() {
         echo "SHA-256 mismatch: $file ($actual != $sha)" >&2
         exit 1
     fi
-    if ! gpg --batch --status-fd 1 --verify "$file.asc" "$file" 2>/dev/null \
-        | grep -q "^\[GNUPG:\] VALIDSIG $fpr "; then
+    local status
+    status=$(gpg --batch --status-fd 1 --verify "$file.asc" "$file" 2>/dev/null || true)
+    if ! grep -q "^\[GNUPG:\] VALIDSIG $fpr " <<<"$status"; then
         echo "Signature verification failed: $file (expected $fpr)" >&2
         exit 1
     fi

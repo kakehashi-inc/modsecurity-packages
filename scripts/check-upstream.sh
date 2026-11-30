@@ -34,7 +34,9 @@ verified_sha256() {
     f=$TMP/$(basename "$url")
     curl -fsSL --retry 3 -o "$f" "$url" || return 1
     curl -fsSL --retry 3 -o "$f.asc" "$url.asc" || return 1
-    gpg --batch --status-fd 1 --verify "$f.asc" "$f" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG $fpr " || {
+    local status
+    status=$(gpg --batch --status-fd 1 --verify "$f.asc" "$f" 2>/dev/null || true)
+    grep -q "^\[GNUPG:\] VALIDSIG $fpr " <<<"$status" || {
         echo "signature verification failed: $url" >&2
         return 1
     }

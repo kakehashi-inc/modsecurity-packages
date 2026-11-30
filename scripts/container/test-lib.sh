@@ -18,8 +18,12 @@ check_detection_and_blocking() {
     before=$(wc -l < "$log")
     code=$(status_of "$URL$ATTACK"); echo "attack: $code"; [ "$code" = 200 ] || fail "attack returned $code in detection-only mode"
     sleep 1
-    { tail -n +"$((before + 1))" "$log" | grep -oE 'id "9[0-9]{5}"' || true; } | sort -u | tr '\n' ' '; echo
-    if ! tail -n +"$((before + 1))" "$log" | grep -qE 'id "94[0-9]{4}"'; then
+    # Read the new log lines once; "grep -q" on a pipe can make the writer
+    # fail with SIGPIPE, which pipefail would report as a failure.
+    local added
+    added=$(tail -n +"$((before + 1))" "$log")
+    { grep -oE 'id "9[0-9]{5}"' <<<"$added" || true; } | sort -u | tr '\n' ' '; echo
+    if ! grep -qE 'id "94[0-9]{4}"' <<<"$added"; then
         tail -n 20 "$log" >&2
         fail "attack was not logged by CRS"
     fi
