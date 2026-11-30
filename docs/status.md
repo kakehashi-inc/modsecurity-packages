@@ -93,7 +93,10 @@
   - `modsecurity`（v3）: Apache-2.0
   - `libnginx-mod-http-modsecurity`: Apache
   - `modsecurity-crs`: **GPL-2**
-- CRS の deb は、Ubuntu の定義を土台にせず独自に書く案を推奨する。Ubuntu の `debian/` のファイルを写さないため、GPL-2 は関係しない。配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/*.load`）は OS 版と同じにして、PKG-4 と DOC-4 を満たす。PKG-3 の例外となるため、依頼者の判断待ち
+- CRS の deb は PKG-3 のとおり Ubuntu の `modsecurity-crs` の定義を土台にする。配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/owasp-crs.load`）は 4.x でもそのまま使える
+- 4.25.2 向けの変更点: `plugins/` の追加（PKG-11）、nginx 用の `Include` だけの読み込みファイルの追加（PKG-10）、最小構成版に無い `util/` と、それを対象とする `fix_paths` パッチの除外
+- 土台にした `debian/` の定義ファイルは GPL-2 のままとし、元の `debian/copyright` を保持する（DOC-10）。GPL-2 が及ぶのはその定義ファイルだけで、CRS のルール本体（Apache-2.0）と他のファイルには及ばない
+- PKG-8 は、検証済みの最小構成版を1回展開し、同じ展開物から rpm と deb を作る手順で満たす
 
 ### GitHub Pages
 
@@ -123,7 +126,6 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 
 - H-7: ライセンスの扱い（依頼者の判断）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
-- CRS の deb を PKG-3 の例外として独自に書くか（推奨は独自に書く。依頼者の判断、H-7）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
 ## 準備用スクリプトの案
