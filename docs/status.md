@@ -93,10 +93,11 @@
   - `modsecurity`（v3）: Apache-2.0
   - `libnginx-mod-http-modsecurity`: Apache
   - `modsecurity-crs`: **GPL-2**
-- CRS の deb は PKG-3 のとおり Ubuntu の `modsecurity-crs` の定義を土台にする。配置（`/usr/share/modsecurity-crs/rules/`、`/etc/modsecurity/crs/`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/owasp-crs.load`）は 4.x でもそのまま使える
-- 4.25.2 向けの変更点: `plugins/` の追加（PKG-11）、nginx 用の `Include` だけの読み込みファイルの追加（PKG-10）、最小構成版に無い `util/` と、それを対象とする `fix_paths` パッチの除外
-- 土台にした `debian/` の定義ファイルは GPL-2 のままとし、元の `debian/copyright` を保持する（DOC-10）。GPL-2 が及ぶのはその定義ファイルだけで、CRS のルール本体（Apache-2.0）と他のファイルには及ばない
+- CRS 4.x 用の deb の定義は存在しない（Ubuntu の配布元の最新は 3.3.9、Debian は 13 でも 3.3.7）。RHEL系の Amazon Linux 4.2.0 用の定義に相当する土台が deb にはない
+- 3.3 と 4 では `crs-setup.conf` の書式と変数名が異なる。3.3 の定義どおり設定ファイルを引き継ぐと、利用者が書き換えた 3.3 用の設定が残り、CRS 4 の読み込みが壊れる
+- 推奨: CRS の deb は Ubuntu の定義を使わずに書く。OS との接点（パッケージ名 `modsecurity-crs`、Apache 用モジュールが読み込む `/usr/share/modsecurity-crs/*.load`、`/etc` 配下の設定ファイルの扱い）だけを OS 版に合わせる。Ubuntu の `debian/` のファイルを写さないため GPL-2 は関係しない（依頼者の確認待ち）
 - PKG-8 は、検証済みの最小構成版を1回展開し、同じ展開物から rpm と deb を作る手順で満たす
+- 3.3 からの移行（DOC-4）: 利用者が `crs-setup.conf` を書き換えている場合、rpm は古い方を残して `.rpmnew` を作り、deb は差し替えを尋ねる。両OSとも移行手順で扱う。フェーズ1の更新テストは書き換えのない状態で通った
 
 ### GitHub Pages
 
@@ -125,6 +126,7 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 ## 未解決事項
 
 - H-7: ライセンスの扱い（依頼者の判断）
+- CRS の deb を Ubuntu の定義を使わずに書くこと（推奨。4.x 用の OS 定義が存在しないため）（依頼者の確認待ち）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
