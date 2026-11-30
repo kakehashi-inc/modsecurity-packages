@@ -6,7 +6,7 @@
 
 | フェーズ | 状態 |
 |---|---|
-| 1 調査 | 完了（依頼者の判断待ち: H-7、H-8） |
+| 1 調査 | 完了 |
 | 2 Ubuntu | 未着手 |
 | 3 RHEL系 | 未着手 |
 | 4 配信 | 未着手 |
@@ -55,7 +55,7 @@
 | 5 | 可 | 試作した `mod_security_crs-4.25.2-1.kkhs.noarch.rpm`（OS名なし）を、両OSで新規導入と OS 版（AlmaLinux 3.3.5、Amazon Linux 4.2.0）からの更新で導入でき、`httpd -t`、起動、通常リクエスト200、攻撃リクエスト403（941xxx、942100で検知）を確認した。nginx を入れて停止した状態で、nginx のパッケージと設定は変わらなかった |
 | 6 | 一致 | ModSecurity: OWASP 公式プロジェクトページ（owasp.org/www-project-modsecurity）に `0B2BA1924065B44691202A2AD286E022149F0F6E` の記載があり、keys.openpgp.org と keyserver.ubuntu.com の鍵とも一致。CRS: coreruleset.org/security.asc の鍵が `36006F0E0BA167832158821138EEACA1AB8A6E72` で、鍵サーバとも一致。どちらも RSA 4096、期限なし |
 | 7 | 方法のみ調査 | 下記「回帰テストの条件」を参照。この仮想マシンでの事前実行は、外部ツールの取得と実行が許可されず行っていない。フェーズ2と3で実施する |
-| 8 | 依頼者の判断待ち | 下記「ライセンス」を参照 |
+| 8 | 決定 | 下記「ライセンス」を参照 |
 | 9 | 支障なし | 自社サーバ向けの配布で商用利用ではないため、規約上の支障はない（依頼者の判断）。詳細は下記「GitHub Pages」 |
 | 10 | 仮定 | Ubuntu 24.04 の配布元では nginx `1.24.0-2ubuntu7.21`、`nginx-abi-1.24.0-1`。実サーバの版は依頼者の確認待ち（OS標準と仮定） |
 
@@ -87,7 +87,12 @@
 ### ライセンス
 
 - 上流: ModSecurity v2、v3、コネクタ、CRS はいずれも Apache-2.0
-- RHEL系の定義: Fedora 由来（AlmaLinux、Amazon Linux とも。Amazon Linux の changelog に Fedora 42 の定義を取り込んだ記録がある）。spec の `License:` は成果物のライセンスで、spec ファイル自体には記載がない。Fedora の貢献者契約（FPCA）では、ライセンスの明示がない貢献は MIT とされていると理解しているが、原文は未確認（自動取得が拒否されるため、ブラウザで確認する）
+- RHEL系の定義: Fedora 由来（AlmaLinux、Amazon Linux とも。Amazon Linux の changelog に Fedora 42 の定義を取り込んだ記録がある）
+  - spec ファイルは MIT として扱う。FPCA は「Code」に RPM の spec ファイルを含め、ライセンスの明示がない Code の既定のライセンスを MIT License と定めている（FAQ でも spec ファイルが対象と明記）
+  - 既定の MIT が及ぶのは Fedora の貢献者が書いた部分だけ。定義に含まれるパッチは上流のコードの修正のため、上流のライセンス（ModSecurity は Apache-2.0）に従う
+  - Amazon Linux が独自に加えた部分（`_trivial`、`_buildid` の定義、ssdeep の条件）は、自前の定義では除くか書き換える
+  - spec の `License:` 欄は成果物のライセンスを示し、spec 自体のライセンスではない
+  - 具体的な表記は DOC-10 としてフェーズ3と5で行う
   - FPCA: https://docs.fedoraproject.org/en-US/legal/fpca/
   - `License:` 欄の意味: https://docs.fedoraproject.org/en-US/legal/license-field/
   - Fedora の `mod_security` の定義: https://src.fedoraproject.org/rpms/mod_security
@@ -128,7 +133,6 @@ GitHub の公式文書（Pages の制限、追加機能の利用規約の Pages 
 
 ## 未解決事項
 
-- H-7: RHEL系の定義（Fedora 由来）のライセンス。FPCA の原文で既定のライセンスを確認する（依頼者から原文の提供待ち）
 - H-8: 準備用スクリプトの登録（任意、依頼者）
 - 回帰テストの事前実行（フェーズ2、3で実施）
 
@@ -151,4 +155,4 @@ docker tag public.ecr.aws/amazonlinux/amazonlinux:2023 amazonlinux:2023
 
 ## 次に行う作業
 
-- 依頼者が H-7 を判断した後、フェーズ2（Ubuntu の deb）に着手する
+- 依頼者の指示を受けて、フェーズ2（Ubuntu の deb）に着手する
