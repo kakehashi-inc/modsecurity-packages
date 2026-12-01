@@ -163,6 +163,13 @@ jobs:
           printf '%s\n' "$SIGNING_KEY" | GNUPGHOME="$RUNNER_TEMP/gnupg" gpg --batch --quiet --import
           fpr=$(GNUPGHOME="$RUNNER_TEMP/gnupg" gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')
           test -n "$fpr"
+          # The secret key must be the key whose public part is kept in
+          # keys/modsecurity-packages.asc.
+          expected=$(GNUPGHOME="$RUNNER_TEMP/gnupg" gpg --batch --show-keys --with-colons keys/modsecurity-packages.asc | awk -F: '$1=="fpr"{print $10; exit}')
+          if [ "$fpr" != "$expected" ]; then
+            echo "::error::SIGNING_KEY ($fpr) does not match keys/modsecurity-packages.asc ($expected)"
+            exit 1
+          fi
           echo "fpr=$fpr" >> "$GITHUB_OUTPUT"
       - name: Build and sign the repositories
         env:
