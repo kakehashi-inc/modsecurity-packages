@@ -43,7 +43,7 @@ chmod 777 "$LOGS"
 FTW=$TOOLS/ftw-$GO_FTW_VERSION
 if [ ! -x "$FTW" ]; then
     tgz=$TOOLS/ftw_${GO_FTW_VERSION}_linux_amd64.tar.gz
-    curl -fsSL --retry 4 -o "$tgz" \
+    curl -fsSL --retry 4 --retry-all-errors -o "$tgz" \
         "https://github.com/coreruleset/go-ftw/releases/download/v$GO_FTW_VERSION/ftw_${GO_FTW_VERSION}_linux_amd64.tar.gz"
     echo "$GO_FTW_SHA256  $tgz" | sha256sum -c --quiet
     tar -xzf "$tgz" -C "$TOOLS" ftw

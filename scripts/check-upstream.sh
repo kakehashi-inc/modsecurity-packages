@@ -32,8 +32,8 @@ latest_tag() {
 verified_sha256() {
     local url=$1 fpr=$2 f
     f=$TMP/$(basename "$url")
-    curl -fsSL --retry 3 -o "$f" "$url" || return 1
-    curl -fsSL --retry 3 -o "$f.asc" "$url.asc" || return 1
+    curl -fsSL --retry 3 --retry-all-errors -o "$f" "$url" || return 1
+    curl -fsSL --retry 3 --retry-all-errors -o "$f.asc" "$url.asc" || return 1
     local status
     status=$(gpg --batch --status-fd 1 --verify "$f.asc" "$f" 2>/dev/null || true)
     grep -q "^\[GNUPG:\] VALIDSIG $fpr " <<<"$status" || {
@@ -43,7 +43,7 @@ verified_sha256() {
     local sha
     sha=$(sha256sum "$f" | awk '{print $1}')
     # Compare with the published .sha256 file by value when it exists.
-    if curl -fsSL --retry 3 -o "$f.sha256" "$url.sha256" 2>/dev/null; then
+    if curl -fsSL --retry 3 --retry-all-errors -o "$f.sha256" "$url.sha256" 2>/dev/null; then
         [ "$(awk '{print $1}' "$f.sha256")" = "$sha" ] || { echo "sha256 mismatch: $url" >&2; return 1; }
     fi
     echo "$sha"
@@ -99,8 +99,8 @@ if [ "$CRS_CHANGED" = true ]; then
     albedo=$(grep -oE "ghcr.io/coreruleset/albedo:[^ \"']+" "$TMP/crs/tests/docker-compose.yml" | head -1)
     if [ -n "$ftw" ] && [ "$ftw" != "$GO_FTW_VERSION" ]; then
         base="https://github.com/coreruleset/go-ftw/releases/download/v$ftw"
-        curl -fsSL --retry 3 -o "$TMP/ftw.tgz" "$base/ftw_${ftw}_linux_amd64.tar.gz"
-        curl -fsSL --retry 3 -o "$TMP/ftw-checksums.txt" "$base/ftw-checksums.txt"
+        curl -fsSL --retry 3 --retry-all-errors -o "$TMP/ftw.tgz" "$base/ftw_${ftw}_linux_amd64.tar.gz"
+        curl -fsSL --retry 3 --retry-all-errors -o "$TMP/ftw-checksums.txt" "$base/ftw-checksums.txt"
         sha=$(sha256sum "$TMP/ftw.tgz" | awk '{print $1}')
         grep -q "^$sha  ftw_${ftw}_linux_amd64.tar.gz$" "$TMP/ftw-checksums.txt" || { echo "go-ftw checksum mismatch" >&2; exit 1; }
         set_var GO_FTW_VERSION "$ftw"

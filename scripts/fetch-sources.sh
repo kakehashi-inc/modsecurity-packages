@@ -23,7 +23,7 @@ GH=https://github.com
 fetch() {
     local url=$1 dest=$2
     if [ ! -s "$dest" ]; then
-        curl -fsSL --retry 4 --retry-delay 5 -o "$dest.part" "$url"
+        curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 -o "$dest.part" "$url"
         mv "$dest.part" "$dest"
     fi
 }
