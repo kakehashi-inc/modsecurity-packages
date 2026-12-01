@@ -17,6 +17,8 @@ esac
 step "install the OS web server"
 apt-get -o Acquire::Retries=5 update -qq
 apt-get install "${APT_OPTS[@]}" --no-install-recommends "${BASE[@]}" curl ca-certificates >/dev/null
+# ca-certificates is now present; trust the extra proxy CA for https sources.
+. /repo/scripts/container/trust-ca.sh
 
 if [ "$MODE" = upgrade ]; then
     step "install the OS packages first"
