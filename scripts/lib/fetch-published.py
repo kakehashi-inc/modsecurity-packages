@@ -1,6 +1,7 @@
 """Download the packages currently published on the site.
 
 Usage: fetch-published.py <base-url> <output-directory>
+       fetch-published.py --list <base-url>
 
 The output directory mirrors the site layout, so it can be passed to
 scripts/build-repo.sh as the existing site. A site that does not exist yet
@@ -27,6 +28,9 @@ def get(url):
 
 
 def save(base, out, rel):
+    if out is None:
+        print(rel)
+        return
     data = get(f"{base}/{rel}")
     if data is None:
         raise SystemExit(f"missing published file: {rel}")
@@ -38,8 +42,11 @@ def save(base, out, rel):
 
 
 def main():
-    base, out = sys.argv[1].rstrip("/"), sys.argv[2]
-    os.makedirs(out, exist_ok=True)
+    if sys.argv[1] == "--list":
+        base, out = sys.argv[2].rstrip("/"), None
+    else:
+        base, out = sys.argv[1].rstrip("/"), sys.argv[2]
+        os.makedirs(out, exist_ok=True)
 
     packages = get(f"{base}/ubuntu/dists/noble/main/binary-amd64/Packages")
     if packages:

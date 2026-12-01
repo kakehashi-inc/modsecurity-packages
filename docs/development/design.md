@@ -40,6 +40,7 @@
 | `scripts/test-rhel.sh [作業先]` | RHEL 系の導入テスト（2 OS の Apache と nginx。Apache は新規と更新、nginx は新規と AlmaLinux 9 の EPEL 版からの更新） |
 | `./scripts/regression-test.sh <組み合わせ> [作業先]` | CRS の回帰テスト |
 | `scripts/test-published.sh [URL] [作業先]` | 公開済みの配信サイトから、署名の検証を有効にして導入テストを行う |
+| `scripts/site-changes.sh <URL> [作業先]` | 今回のビルドを公開すると配信サイトが変わるかを判定する |
 | `scripts/check-upstream.sh` | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` を更新する |
 | `scripts/gen-versions-doc.sh [--check]` | `docs/versions.md` を作る（`--check` は一致の確認だけ） |
 | `scripts/lib/fetch-published.py <URL> <出力先>` | 公開済みのパッケージを取得する |

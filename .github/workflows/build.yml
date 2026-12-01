@@ -1,8 +1,10 @@
 # Build, test and publish the packages.
 #
 # - Pushes to master, pull requests and manual runs build and test.
-# - On master (push or manual run) the publish job waits for approval in the
-#   github-pages environment, then signs and publishes the site.
+# - On master (push or manual run) the plan job compares the build with the
+#   published site. Only when the site would change (or a manual run asks to
+#   force it) does the publish job wait for approval in the github-pages
+#   environment, then sign and publish the site.
 # - Pull requests never reach the publish job and get no secrets.
 # - The publish job runs only after the repository variable PUBLISH_ENABLED is
 #   set to true, which is the last step of docs/operations/signing-key.md.
@@ -29,6 +31,11 @@ on:
       - tests/**
       - .github/workflows/build.yml
   workflow_dispatch:
+    inputs:
+      force_publish:
+        description: Publish even when the site would not change
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -123,9 +130,32 @@ jobs:
             work/regression/logs-${{ matrix.target }}
           retention-days: 30
 
-  publish:
+  plan:
     needs: [install-test, regression-test]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: work/out
+          merge-multiple: true
+      - name: Compare with the published site
+        id: changes
+        run: |
+          ./scripts/site-changes.sh "$PAGES_URL" "$PWD/work" | tee "$RUNNER_TEMP/changes.log"
+          tail -1 "$RUNNER_TEMP/changes.log" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.changed == 'true' || inputs.force_publish
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
