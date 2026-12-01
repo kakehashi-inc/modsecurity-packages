@@ -34,5 +34,5 @@ nginx 用コネクタは、各 OS の nginx に合わせてビルドし、次の
 | OS | 依存 |
 |---|---|
 | Ubuntu 24.04 | `nginx-abi-1.24.0-1` |
-| AlmaLinux 9 | `nginx(abi) = 1.20.1` |
+| AlmaLinux 9 | `nginx(abi) = 1.20.0` |
 | Amazon Linux 2023 | `nginx(abi) = 1.30.7` |
