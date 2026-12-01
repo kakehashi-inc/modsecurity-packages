@@ -44,6 +44,8 @@
 - RHEL 系の CRS は、Apache 用（`mod_security_crs`、`/etc/httpd/modsecurity.d/`）と nginx 用（`mod_security_crs-nginx`、`/etc/nginx/modsecurity_crs/`）を分ける。Ubuntu の CRS は Apache と nginx で共用の `modsecurity-crs`。
 - サイト固有の設定と除外ルールは、このリポジトリでは扱わない。置き場所は CRS のプラグイン用ディレクトリの `site-config.conf`、`site-before.conf`、`site-after.conf`。
 - デバッグ情報のパッケージは配信しない。
+- ライセンスは、リポジトリ全体を Apache-2.0（直下の `LICENSE`）とする。Fedora 由来の定義は MIT の表示を残し、Ubuntu の定義は元の `debian/copyright` を残す（`docs/licenses.md`）。
+- deb の保守者と変更履歴の欄は、実在しない予約済みのドメインの `noreply@kakehashi-inc.invalid` を使う（公開される場所に実在のメールアドレスを書かないため）。土台にした Ubuntu の定義に含まれる上流と Debian の保守者のメールアドレスは、ライセンス表示のため残す。
 
 ### ビルドとテスト
 
@@ -81,9 +83,7 @@
 
 ## 未解決事項（依頼者の判断が必要）
 
-- リポジトリ自身のファイル（`scripts/`、`.github/`、`tests/`、`site/`、`docs/`）のライセンスを決めていない（`docs/licenses.md` の3章）。
-- 独自に書いた CRS の deb の定義（`packaging/deb/modsecurity-crs/debian/`）のライセンスを、上流に合わせて Apache-2.0 とした。これでよいか。
-- deb の保守者の欄にはメールアドレスの形式が必要なため、予約済みのドメインの `noreply@kakehashi-inc.invalid` を使っている。土台にした Ubuntu の定義の `debian/copyright` と `debian/changelog` には、上流と Debian の保守者のメールアドレスが含まれる（ライセンス表示のため削除できない）。これでよいか。
+なし。
 
 ## 次に行う作業
 

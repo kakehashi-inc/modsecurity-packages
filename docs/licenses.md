@@ -26,6 +26,8 @@ Fedora Project Contributor Agreement: https://docs.fedoraproject.org/en-US/legal
 
 土台にした定義の変更点は [development/os-patches.md](development/os-patches.md) にあります。
 
-## 3. このリポジトリのその他のファイル
+## 3. このリポジトリのファイル
 
-スクリプト、ワークフロー、文書（`scripts/`、`.github/`、`tests/`、`site/`、`docs/`）のライセンスは、まだ定めていません。
+このリポジトリのファイルは、2章の土台にした定義（元のライセンスの表示を残すもの）を除き、Apache-2.0 です。全文はリポジトリ直下の `LICENSE` にあります。上流のソフトウェアと同じライセンスにそろえています。
+
+Fedora 由来の定義（MIT）は、MIT の条件に従って Apache-2.0 のリポジトリに含めて配布できます。その際、MIT の表示（Fedora Project Contributor Agreement による提供であること）を2章のとおり残します。
