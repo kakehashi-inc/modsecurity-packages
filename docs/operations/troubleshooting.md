@@ -9,7 +9,7 @@ GitHub Actions の実行が失敗したときの確認と対応です。失敗�
 
 ## 2. よくある失敗と対応
 
-### check-upstream
+### upstream-check
 
 | 症状 | 原因 | 対応 |
 |---|---|---|
@@ -47,4 +47,4 @@ GitHub Actions の実行が失敗したときの確認と対応です。失敗�
 
 ## 5. 定期実行が無効になった場合
 
-Actions の `check-upstream` で「Enable workflow」を押し、手動で1回実行します。
+Actions の `upstream-check` で「Enable workflow」を押し、手動で1回実行します。
