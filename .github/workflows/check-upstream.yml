@@ -9,7 +9,7 @@ on:
   schedule:
     # Every 6 hours, avoiding the start of the hour (00:23, 06:23, 12:23 and
     # 18:23 UTC; 09:23, 15:23, 21:23 and 03:23 in Japan).
-    - cron: '23 0,6,12,18 * * *'
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions: {}
