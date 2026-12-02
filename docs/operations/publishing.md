@@ -6,7 +6,7 @@
 
 | ワークフロー | 起動 | 内容 |
 |---|---|---|
-| `check-upstream`（`.github/workflows/check-upstream.yml`） | 6時間ごと（日本時間の5時23分、11時23分、17時23分、23時23分）、手動 | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` と `docs/versions.md` を master にコミットして、`build` を起動する |
+| `check-upstream`（`.github/workflows/check-upstream.yml`） | 6時間ごと（日本時間の3時23分、9時23分、15時23分、21時23分）、手動 | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` と `docs/versions.md` を master にコミットして、`build` を起動する |
 | `build`（`.github/workflows/build.yml`） | master への該当ファイルの変更、プルリクエスト、手動、`check-upstream` から | ビルド、導入テスト、回帰テストの後、公開の承認を待ち、承認されたら署名して配信サイトに公開する |
 
 `build` のジョブは次の順に進みます。
