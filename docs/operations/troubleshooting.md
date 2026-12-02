@@ -1,6 +1,6 @@
 # 失敗したときの対応
 
-GitHub Actions の実行が失敗したときの確認と対応です。失敗の通知は、GitHub が標準で送るもの（メール、GitHub の通知）を使います。
+GitHub Actions の実行と、上流の定期の検知が失敗したときの確認と対応です。`build` の失敗の通知は GitHub が標準で送るもの（メール、GitHub の通知）、定期の検知の失敗の通知は Claude の通知です。
 
 ## 1. まず確認すること
 
@@ -9,11 +9,11 @@ GitHub Actions の実行が失敗したときの確認と対応です。失敗�
 
 ## 2. よくある失敗と対応
 
-### upstream-check
+### 上流の定期の検知
 
 | 症状 | 原因 | 対応 |
 |---|---|---|
-| `... found but its release files are not available or not valid yet` と出て、変更がない | 上流のタグはあるが、リリースファイルや署名がまだない | 失敗ではありません。翌日の実行で再確認されます |
+| 検知専用のセッションで `... found but its release files are not available or not valid yet` と出て、変更がない | 上流のタグはあるが、リリースファイルや署名がまだない | 失敗ではありません。翌日の実行で再確認されます |
 | `signature verification failed` | 上流のファイルが署名と合わない、または署名鍵が替わった | 版を更新しません。上流の告知で鍵の変更を確認し、正当な変更なら、新しい鍵を公式の掲載元で確認して `keys/upstream/` と `versions.env` の指紋を更新します。確認できない場合は更新しません |
 | `sha256 mismatch` | 上流の `.sha256` と実物が合わない | 版を更新しません。上流の状況を確認します |
 | コミットやプッシュに失敗する | master の保護設定で直接プッシュが禁止された | master への直接プッシュを許可します（強制プッシュと削除の禁止はそのまま） |
@@ -45,6 +45,6 @@ GitHub Actions の実行が失敗したときの確認と対応です。失敗�
 
 `Tests that now pass` と表示された項目は、基準から削除できます。
 
-## 5. 定期実行が無効になった場合
+## 5. 定期の検知が動いていない場合
 
-Actions の `upstream-check` で「Enable workflow」を押し、手動で1回実行します。
+Claude のアプリで、スケジュール実行「modsecurity-packages 上流の定期の検知」が有効か、検知専用のセッションの最後の実行が止まっていないかを確認します。止まっていた場合は、エージェントに原因の確認を依頼し、[upstream-check.md](upstream-check.md) の4章のとおり手動で1回実行します。

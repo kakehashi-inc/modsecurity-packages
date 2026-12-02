@@ -7,7 +7,8 @@
   "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
-      "Bash(./scripts/regression-test.sh *)"
+      "Bash(./scripts/regression-test.sh *)",
+      "Bash(./scripts/check-upstream.sh)"
     ]
   }
 }

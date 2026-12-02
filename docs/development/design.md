@@ -102,7 +102,7 @@ key=$(./scripts/make-test-key.sh work/gnupg-test) && SITE_BASE_URL=file:///site 
 
 ### 4.4 nginx の版への依存
 
-nginx 用コネクタは、各 OS の nginx の開発用パッケージ（Ubuntu は `nginx-dev`、RHEL 系は `nginx-mod-devel`）でビルドし、その nginx の版に依存させます（Ubuntu は `nginx-abi-*`、RHEL 系は `nginx(abi)`）。`upstream-check` が各 OS の nginx の版の変化を検知すると、コネクタのビルド番号を上げて作り直します。
+nginx 用コネクタは、各 OS の nginx の開発用パッケージ（Ubuntu は `nginx-dev`、RHEL 系は `nginx-mod-devel`）でビルドし、その nginx の版に依存させます（Ubuntu は `nginx-abi-*`、RHEL 系は `nginx(abi)`）。上流の定期の検知（`scripts/check-upstream.sh`）が各 OS の nginx の版の変化を検知すると、コネクタのビルド番号を上げて作り直します。
 
 ### 4.5 公開済みのファイルは置き換えない
 

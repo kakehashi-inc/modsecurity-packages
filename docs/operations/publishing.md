@@ -6,10 +6,8 @@
 
 | ワークフロー | 起動 | 内容 |
 |---|---|---|
-| `upstream-check`（`.github/workflows/upstream-check.yml`） | 6時間ごと（時刻は `upstream-check.yml` の cron の行のとおり）、手動 | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` と `docs/versions.md` を master にコミットして、`build` を起動する |
-| `build`（`.github/workflows/build.yml`） | master への該当ファイルの変更、プルリクエスト、手動、`upstream-check` から | ビルド、導入テスト、回帰テストの後、公開の承認を待ち、承認されたら署名して配信サイトに公開する |
-
-定期の検知の時刻は、`.github/workflows/upstream-check.yml` の cron の行（`- cron:` の行）で決まります。エージェントがこのファイルを変更したときは、依頼者が GitHub の画面で cron の行の分を少し変えて書き換えます（`docs/owner-tasks.md` の3章）。GitHub の定期実行は、cron の行を最後に変えた利用者を実行者として動きます。エージェントのコミットは、このリポジトリに権限のない GitHub のアカウント（`claude`）として扱われるため、エージェントが変えると定期実行が起動しなくなります。
+| 上流の定期の検知（Claude のスケジュール実行。GitHub Actions ではない） | 毎日1回（日本時間 8:37）、手動 | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` と `docs/versions.md` を master にコミットする。そのプッシュで `build` が動く（[upstream-check.md](upstream-check.md)） |
+| `build`（`.github/workflows/build.yml`） | master への該当ファイルの変更（定期の検知のコミットを含む）、プルリクエスト、手動 | ビルド、導入テスト、回帰テストの後、公開の承認を待ち、承認されたら署名して配信サイトに公開する |
 
 `build` のジョブは次の順に進みます。
 
@@ -51,9 +49,9 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 
 配信サイトが変わらない場合は、公開に進みません。署名し直して公開し直したい場合（たとえば配信サイトを作り直したいとき）は、「Publish even when the site would not change」にチェックを入れて実行します。その場合も、公開済みと同じ版のファイルは置き換えません。
 
-### upstream-check
+### 上流の定期の検知
 
-同じく Actions で `upstream-check` を選び、「Run workflow」を押します。新しい版がなければ何もコミットしません。
+[upstream-check.md](upstream-check.md) の4章のとおり、検知専用のセッションに依頼します。新しい版がなければ何もコミットしません。
 
 ## 5. 版の決まり方
 
@@ -65,15 +63,11 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 | `*_SHA256` | 上流のリリースファイルの SHA-256（署名の検証と合わせて確認する） |
 | `*_BUILD` | ビルド番号。`mod_security` の rpm は `<版>-<ビルド番号>.kkhs.<OS>`、`mod_security_crs` の rpm は `<版>-<ビルド番号>.kkhs`（OS の名前なし）、deb は `<版>-1+kkhs<ビルド番号>` になる |
 
-- 上流の版が変わると、`upstream-check` がビルド番号を 1 に戻します。
-- libmodsecurity の版、または Ubuntu の nginx の ABI が変わると、`upstream-check` がコネクタのビルド番号を上げます。
+- 上流の版が変わると、定期の検知がビルド番号を 1 に戻します。
+- libmodsecurity の版、または Ubuntu の nginx の ABI が変わると、定期の検知がコネクタのビルド番号を上げます。
 - パッケージの定義（`packaging/` の下）だけを変えたときは、該当する `*_BUILD` を 1 上げてから `scripts/gen-versions-doc.sh` を実行し、両方をコミットします。ビルド番号を上げないと、公開済みの同じ版のファイルは置き換わりません。
 
-## 6. 定期実行が止まらないようにする仕組み
-
-公開リポジトリの定期実行は、60日間活動がないと GitHub が自動で無効にします。`upstream-check` は実行のたびに自分自身を有効にし直す API を呼び、無効になるのを防ぎます。万一無効になった場合は、Actions の `upstream-check` で「Enable workflow」を押します。
-
-## 7. 配信サイト
+## 6. 配信サイト
 
 - URL: https://kakehashi-inc.github.io/modsecurity-packages/
 - 構成: `ubuntu/`（apt）、`almalinux/9/x86_64/`（dnf）、`amazonlinux/2023/x86_64/`（dnf）、`modsecurity-packages.asc`（公開鍵）、`config/`（利用側の設定例）
