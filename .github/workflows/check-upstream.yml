@@ -8,7 +8,7 @@ name: check-upstream
 on:
   schedule:
     # Every 6 hours, avoiding the start of the hour.
-    - cron: '43 1,7,13,19 * * *'
+    - cron: '47 2,8,14,20 * * *'
   workflow_dispatch:
 
 permissions: {}
