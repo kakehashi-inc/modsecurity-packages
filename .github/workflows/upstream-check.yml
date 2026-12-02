@@ -3,7 +3,7 @@
 # the build workflow is started; it stops at the publish approval.
 # Each run re-enables this workflow so that GitHub does not disable the
 # schedule after 60 days without repository activity.
-name: check-upstream
+name: upstream-check
 
 on:
   schedule:
