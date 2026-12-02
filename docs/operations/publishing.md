@@ -9,7 +9,7 @@
 | `check-upstream`（`.github/workflows/check-upstream.yml`） | 6時間ごと（時刻は `check-upstream.yml` の cron の行のとおり）、手動 | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` と `docs/versions.md` を master にコミットして、`build` を起動する |
 | `build`（`.github/workflows/build.yml`） | master への該当ファイルの変更、プルリクエスト、手動、`check-upstream` から | ビルド、導入テスト、回帰テストの後、公開の承認を待ち、承認されたら署名して配信サイトに公開する |
 
-定期の検知の時刻は、`.github/workflows/check-upstream.yml` の cron の行で決まります。このファイルは依頼者が GitHub の画面で編集します。GitHub の定期実行は、cron の行を最後に変えた利用者を実行者として動きます。エージェントのコミットは、このリポジトリに権限のない GitHub のアカウント（`claude`）として扱われるため、エージェントが変えると定期実行が起動しなくなります。
+定期の検知の時刻は、`.github/workflows/check-upstream.yml` の cron の行（`- cron:` の行）で決まります。この1行は依頼者が GitHub の画面で編集します。それ以外の行は、エージェントが変更してかまいません。GitHub の定期実行は、cron の行を最後に変えた利用者を実行者として動きます。エージェントのコミットは、このリポジトリに権限のない GitHub のアカウント（`claude`）として扱われるため、エージェントが変えると定期実行が起動しなくなります。
 
 `build` のジョブは次の順に進みます。
 
