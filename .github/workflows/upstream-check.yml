@@ -8,7 +8,7 @@ name: check-upstream
 on:
   schedule:
     # Every 6 hours, avoiding the start of the hour.
-    - cron: '47 2,8,14,20 * * *'
+    - cron: '29 3,9,15,21 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -48,4 +48,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/check-upstream.yml/enable"
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/upstream-check.yml/enable"
