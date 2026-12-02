@@ -33,4 +33,5 @@
 | 検証サーバで確認してから本番サーバへ適用する | 公開の後 | [install/update-and-rollback.md](install/update-and-rollback.md) |
 | nginx を更新する | このリポジトリのコネクタの新しい版が公開されてから、コネクタと一緒に | 各 OS の nginx の導入手順の「nginx の更新との関係」 |
 | 失敗した実行への対応をエージェントに依頼する | `build` や `check-upstream` が失敗したとき（GitHub から通知が来る） | [operations/troubleshooting.md](operations/troubleshooting.md) |
+| 定期の検知の時刻や内容を変える | 必要なとき | `.github/workflows/check-upstream.yml` は、依頼者が GitHub の画面で編集する（エージェントが変えると、定期実行が起動しなくなる）。変更の内容はエージェントが示す |
 | 署名鍵の有効期限を延ばす | 期限の1か月前まで（期限は鍵を生成したときに表示される） | [operations/signing-key.md](operations/signing-key.md) の4章 |
