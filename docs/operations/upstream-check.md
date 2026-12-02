@@ -24,7 +24,7 @@
 | 結果 | 行うこと | 通知 |
 |---|---|---|
 | `changed=false` | 何もせずに終わる | しない |
-| `changed=true` | `versions.env` と `docs/versions.md` だけをコミットし、`master` にプッシュする。コミットメッセージは1行目を `Update upstream versions` とし、本文にスクリプトの出力のうち `->` を含む行を入れる | しない（プッシュで `build` が動き、結果と公開の承認待ちを GitHub が通知する） |
+| `changed=true` | `versions.env` と `docs/versions.md` だけをコミットし、`master` にプッシュする。コミットメッセージは1行目を `Update upstream versions` とし、本文にスクリプトの出力のうち `->` を含む行を入れる。末尾は `Co-Authored-By: Claude <noreply@anthropic.com>` の1行だけにし、セッションの URL は入れない | しない（プッシュで `build` が動き、結果と公開の承認待ちを GitHub が通知する） |
 | スクリプトやプッシュが失敗した | 作業ツリーの変更を捨てて終わる（`git checkout -- .`） | Claude の通知で、失敗した手順と、エラーの要点を1行で送る |
 
 5. この手順以外の作業はしない。`docs/status.md` も更新しない。
