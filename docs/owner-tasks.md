@@ -33,5 +33,5 @@
 | 検証サーバで確認してから本番サーバへ適用する | 公開の後 | [install/update-and-rollback.md](install/update-and-rollback.md) |
 | nginx を更新する | このリポジトリのコネクタの新しい版が公開されてから、コネクタと一緒に | 各 OS の nginx の導入手順の「nginx の更新との関係」 |
 | 失敗した実行への対応をエージェントに依頼する | `build` や `check-upstream` が失敗したとき（GitHub から通知が来る） | [operations/troubleshooting.md](operations/troubleshooting.md) |
-| 定期の検知の cron の行を書き換える | エージェントが `.github/workflows/check-upstream.yml` を変更したと知らせてきたとき | GitHub の画面で cron の行（`- cron:` の1行）を、同じ意味の別の書き方に書き換えてコミットする（例: `'43 1,7,13,19 * * *'` と `'43 1-19/6 * * *'` を入れ替える）。定期実行は、このファイルを最後に変えた利用者として動くため、エージェントが最後に変えたままだと起動しない |
+| 定期の検知の cron の行を書き換える | エージェントが `.github/workflows/check-upstream.yml` を変更したと知らせてきたとき | GitHub の画面で cron の行（`- cron:` の1行）の分を少し変えてコミットする（例: `'43 1,7,13,19 * * *'` を `'41 1,7,13,19 * * *'` に。毎時0分の前後は避ける）。定期実行は、このファイルを最後に変えた利用者として動くため、エージェントが最後に変えたままだと起動しない |
 | 署名鍵の有効期限を延ばす | 期限の1か月前まで（期限は鍵を生成したときに表示される） | [operations/signing-key.md](operations/signing-key.md) の4章 |
