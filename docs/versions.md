@@ -6,25 +6,25 @@
 
 | 対象 | 版 |
 |---|---|
-| ModSecurity v2 | 2.9.16 |
-| ModSecurity v3（libmodsecurity） | 3.0.18 |
-| ModSecurity-nginx コネクタ | 1.0.5 |
+| ModSecurity v2 | 2.9.17 |
+| ModSecurity v3（libmodsecurity） | 3.0.19 |
+| ModSecurity-nginx コネクタ | 1.0.6 |
 | OWASP CRS | 4.25.2 |
 
 ## パッケージの版
 
 | OS | パッケージ | 版 |
 |---|---|---|
-| AlmaLinux 9 | `mod_security`、`mod_security-mlogc` | 2.9.16-1.kkhs.el9 |
-| Amazon Linux 2023 | `mod_security`、`mod_security-mlogc` | 2.9.16-1.kkhs.amzn2023 |
-| AlmaLinux 9 | `libmodsecurity`、`libmodsecurity-devel`、`libmodsecurity-static` | 3.0.18-1.kkhs.el9 |
-| Amazon Linux 2023 | `libmodsecurity`、`libmodsecurity-devel`、`libmodsecurity-static` | 3.0.18-1.kkhs.amzn2023 |
-| AlmaLinux 9 | `nginx-mod-modsecurity` | 1.0.5-1.kkhs.el9 |
-| Amazon Linux 2023 | `nginx-mod-modsecurity` | 1.0.5-1.kkhs.amzn2023 |
+| AlmaLinux 9 | `mod_security`、`mod_security-mlogc` | 2.9.17-1.kkhs.el9 |
+| Amazon Linux 2023 | `mod_security`、`mod_security-mlogc` | 2.9.17-1.kkhs.amzn2023 |
+| AlmaLinux 9 | `libmodsecurity`、`libmodsecurity-devel`、`libmodsecurity-static` | 3.0.19-1.kkhs.el9 |
+| Amazon Linux 2023 | `libmodsecurity`、`libmodsecurity-devel`、`libmodsecurity-static` | 3.0.19-1.kkhs.amzn2023 |
+| AlmaLinux 9 | `nginx-mod-modsecurity` | 1.0.6-1.kkhs.el9 |
+| Amazon Linux 2023 | `nginx-mod-modsecurity` | 1.0.6-1.kkhs.amzn2023 |
 | AlmaLinux 9、Amazon Linux 2023 | `mod_security_crs`、`mod_security_crs-nginx` | 4.25.2-1.kkhs |
-| Ubuntu 24.04 | `libapache2-mod-security2` | 2.9.16-1+kkhs1 |
-| Ubuntu 24.04 | `libmodsecurity3t64`、`libmodsecurity-dev` | 3.0.18-1+kkhs1 |
-| Ubuntu 24.04 | `libnginx-mod-http-modsecurity` | 1.0.5-1+kkhs1 |
+| Ubuntu 24.04 | `libapache2-mod-security2` | 2.9.17-1+kkhs1 |
+| Ubuntu 24.04 | `libmodsecurity3t64`、`libmodsecurity-dev` | 3.0.19-1+kkhs1 |
+| Ubuntu 24.04 | `libnginx-mod-http-modsecurity` | 1.0.6-1+kkhs1 |
 | Ubuntu 24.04 | `modsecurity-crs` | 4.25.2-1+kkhs1 |
 
 ## nginx の版への依存
