@@ -14,20 +14,20 @@
 
 上流の新しい版は、署名と SHA-256 の両方を検証できたものだけを採用します。
 
-nginx の版は、検知のたびに各 OS の最新のコンテナイメージを公式ミラーから取得して調べます。Docker が使えない、イメージを取得できない、nginx の版を読み取れない場合は、「変更なし」とせずに失敗として終わります。
+nginx の版は、検知のたびに各 OS の最新のコンテナイメージを公式ミラーから取得して調べます。Amazon Linux 2023 は、イメージの版に固定されたリポジトリではなく、最新のリリースのリポジトリを見ます（ビルドとテストも同じです）。Docker が使えない、イメージを取得できない、nginx の版を読み取れない場合は、「変更なし」とせずに失敗として終わります。
 
 ## 2. セッションが行う手順
 
 1. `master` を最新にする（`git checkout master && git pull --ff-only origin master`）。
-2. Docker が動いていなければ起動する（`docker info >/dev/null 2>&1 || (dockerd >/tmp/dockerd.log 2>&1 &)`、起動を待つ）。
-3. `./scripts/check-upstream.sh` を実行する。正常に終わったときの最後の行が結果（`changed=true` か `changed=false`）。エラーで終わったときは結果の行が出ない。
+2. Docker が動いていなければ起動する（`./scripts/start-docker.sh`）。
+3. `./scripts/check-upstream.sh` を実行する。正常に終わったときの最後の行が結果（`changed=true` か `changed=false`）。エラーで終わったときは結果の行が出ない。`TEST_SETTINGS:` の行は、公式のテスト環境が加えているルールが、こちらの回帰テストの設定にないことを示す。
 4. 結果で次のとおりにする。
 
 | 結果 | 行うこと | 通知 |
 |---|---|---|
 | `changed=false` | 何もせずに終わる | しない |
-| `changed=true` | `versions.env` と `docs/versions.md` だけをコミットし、`master` にプッシュする。コミットメッセージは1行目を `Update upstream versions` とし、本文にスクリプトの出力のうち `->` を含む行を入れる。末尾は `Co-Authored-By: Claude <noreply@anthropic.com>` の1行だけにし、セッションの URL は入れない。その後、3章のとおり `build` の結果を確認する | しない（公開の承認待ちと `build` の失敗は GitHub が通知する。3章で止まる場合だけ Claude の通知を送る） |
-| スクリプトやプッシュが失敗した | 作業ツリーの変更を捨てて終わる（`git checkout -- .`） | Claude の通知で、失敗した手順と、エラーの要点を1行で送る |
+| `changed=true` | `versions.env` と `docs/versions.md` だけをコミットし、`master` にプッシュする。コミットメッセージは1行目を `Update upstream versions` とし、本文にスクリプトの出力のうち `->` を含む行を入れる。末尾は `Co-Authored-By: Claude <noreply@anthropic.com>` の1行だけにし、セッションの URL は入れない。`TEST_SETTINGS:` の行があれば、コミットの前に、そのルールを公式の `tests/docker-compose.yml` のとおり `tests/regression/crs-setup-append.conf` に加え、一緒にコミットする。その後、3章のとおり `build` の結果を確認する | しない（公開の承認待ちと `build` の失敗は GitHub が通知する。3章で止まる場合だけ Claude の通知を送る） |
+| 1から4のどれかが失敗した | 接続先の一時的な障害（5xx、時間切れ、認証サービスの不調など）なら、時間を空けて3回まで再試行する。それでも失敗したら、作業ツリーの変更を捨てて終わる（`git checkout -- .`） | Claude の通知で、失敗した手順と、エラーの要点を1行で送る |
 
 5. この手順（3章を含む）以外の作業はしない。`docs/status.md` も更新しない。
 
@@ -38,8 +38,9 @@ nginx の版は、検知のたびに各 OS の最新のコンテナイメージ�
 | `build` の結果 | 行うこと |
 |---|---|
 | 公開の承認待ち、または成功 | 何もせずに終わる |
+| 一時的な障害で失敗した（ネットワーク、取得先、ランナーの不調。ログでテストやビルドの不合格がないことを確認する） | 失敗したジョブだけを再実行し（`gh api -X POST repos/kakehashi-inc/modsecurity-packages/actions/runs/<実行の ID>/rerun-failed-jobs`）、もう一度結果を確認する。1つの `build` につき1回だけとする。再び失敗したら、通知して止まる |
 | 回帰テスト（`regression`）だけが失敗した | 下の手順で原因を調べる |
-| それ以外が失敗した | 直さずに、通知して止まる |
+| それ以外の失敗 | 直さずに、通知して止まる |
 
 回帰テストの失敗は、次の手順で対応します。
 

@@ -7,6 +7,7 @@
 #                  install before resolving build dependencies
 set -euo pipefail
 . /repo/scripts/container/trust-ca.sh
+. /repo/scripts/container/al2023-latest.sh
 OSID=$1 PKG=$2 PKG_VERSION=$3 PKG_RELEASE=$4 DEPS=${5:-}
 
 OS_ID=$(. /etc/os-release && echo "$ID")

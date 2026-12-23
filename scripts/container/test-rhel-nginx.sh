@@ -5,6 +5,7 @@
 #   upgrade: AlmaLinux 9 only, from the EPEL libmodsecurity and connector.
 set -euo pipefail
 . /repo/scripts/container/trust-ca.sh
+. /repo/scripts/container/al2023-latest.sh
 . /repo/scripts/container/test-lib.sh
 OSID=$1 MODE=$2
 PKGS=(libmodsecurity nginx-mod-modsecurity mod_security_crs-nginx)

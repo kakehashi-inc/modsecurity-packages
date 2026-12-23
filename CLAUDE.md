@@ -48,6 +48,6 @@
 - git のタグはプッシュできない。リリースの識別にタグを使わない。
 - GitHub の操作は REST（`gh api`）を使う。`gh pr` と `gh issue` は使えない。
 - OS の確認は仮想マシン内のコンテナ（`ubuntu:24.04`、`almalinux:9`、`amazonlinux:2023`）で行う。
-- 準備用スクリプトが Docker を起動し、イメージを公式ミラーから取得する。動いていなければ `dockerd` を起動する。
+- 準備用スクリプトが Docker を起動し、イメージを公式ミラーから取得する。動いていなければ `./scripts/start-docker.sh` で起動する。
 - 上流の GitHub のリリースのページと API は使えない（403）。`git ls-remote` と `/releases/download/` の URL は使える。
 - コンテナから https の配布元に届くには中継の CA が要る。`scripts/lib/common.sh` が自動でコンテナに渡す。

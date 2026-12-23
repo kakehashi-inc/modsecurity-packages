@@ -152,6 +152,12 @@ nginx -t && systemctl reload nginx
 dnf upgrade nginx nginx-mod-modsecurity
 ```
 
+- Amazon Linux 2023 のリポジトリは、サーバの OS のリリースに固定されています。コネクタが必要とする nginx（[../versions.md](../versions.md)）が見つからず更新できない場合は、新しいリリースを指定して更新します。使えるリリースは `dnf check-release-update` で確認できます。
+
+```bash
+dnf upgrade --releasever=<リリース> nginx nginx-mod-modsecurity
+```
+
 - Amazon Linux 2023 の nginx は、同じ系列の中でも更新が多いです。nginx の更新は、このリポジトリのコネクタの新しい版が公開されてから、同じ操作で行ってください。
 
 ## 関連文書

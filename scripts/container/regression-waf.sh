@@ -5,6 +5,7 @@
 # Mounts: /repo (ro), /site (ro), /logs (rw)
 set -euo pipefail
 . /repo/scripts/container/trust-ca.sh
+. /repo/scripts/container/al2023-latest.sh
 OS=$1 SERVER=$2
 T=/repo/tests/regression
 

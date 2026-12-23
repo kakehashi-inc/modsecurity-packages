@@ -7,6 +7,8 @@
 # SHA-256 have been verified; the verified hash is written to versions.env.
 #
 # Usage: scripts/check-upstream.sh
+# Prints a "TEST_SETTINGS:" line for each rule of the official CI of a new CRS
+# release that the regression test settings do not have.
 # Prints "changed=true" or "changed=false" on the last line. Exits with an
 # error, without that line, when Docker is not available, an OS image cannot be
 # refreshed or the nginx ABI of an OS cannot be read. versions.env may then be
@@ -27,8 +29,7 @@ set_var() {
 }
 
 # Get the current image of an OS from the official mirror. A cached image is not
-# enough: Amazon Linux pins its package repositories to the image release, so an
-# old image hides newer nginx packages.
+# enough: the build and the tests on GitHub Actions use the current one.
 refresh_image() {
     local image=$1 mirror=$2 i
     for i in 1 2 3; do
@@ -135,6 +136,13 @@ if [ "$CRS_CHANGED" = true ]; then
         set_var ALBEDO_IMAGE "$albedo"
         echo "ALBEDO_IMAGE: $ALBEDO_IMAGE -> $albedo"
     fi
+
+    # Rules that the official CI adds to crs-setup.conf and the tests rely on.
+    # They are reported here; tests/regression is not changed.
+    for id in $(grep -oE '\bid:[0-9]+' "$TMP/crs/tests/docker-compose.yml" | sort -u); do
+        grep -qE "\b$id\b" "$ROOT/tests/regression/crs-setup-append.conf" \
+            || echo "TEST_SETTINGS: the official CI rule $id is missing in tests/regression/crs-setup-append.conf"
+    done
 fi
 
 # The connector is built against libmodsecurity and the nginx of each OS, so
@@ -152,8 +160,9 @@ fi
 for target in ALMA9:"$IMAGE_ALMA" AL2023:"$IMAGE_AL2023"; do
     var=${target%%:*}_NGINX_ABI image=${target#*:}
     # shellcheck disable=SC2046
-    abi=$(docker run --rm $(ca_mount_args) "$image" bash -c \
-        'if [ "${EXTRA_PROXY_CA:-}" = 1 ]; then update-ca-trust; fi
+    abi=$(docker run --rm $(ca_mount_args) -v "$ROOT:/repo:ro" "$image" bash -c \
+        '. /repo/scripts/container/trust-ca.sh
+         . /repo/scripts/container/al2023-latest.sh
          dnf -q repoquery --provides nginx-core nginx 2>/dev/null' \
         | sed -n 's/^nginx(abi) = //p' | sort -V | tail -1 || true)
     current=$(grep "^$var=" "$ENV" | cut -d= -f2)

@@ -41,11 +41,12 @@
 | `./scripts/regression-test.sh <組み合わせ> [作業先]` | CRS の回帰テスト |
 | `scripts/test-published.sh [URL] [作業先]` | 公開済みの配信サイトから、署名の検証を有効にして導入テストを行う |
 | `scripts/site-changes.sh <URL> [作業先]` | 今回のビルドを公開すると配信サイトが変わるかを判定する |
-| `scripts/check-upstream.sh` | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` を更新する |
+| `scripts/check-upstream.sh` | 上流の新しいリリースと、各 OS の nginx の版の変化を検知し、`versions.env` を更新する。CRS の新しい版では、公式のテスト環境のルールが回帰テストの設定に揃っているかも調べる |
+| `scripts/start-docker.sh` | クラウド環境で、Docker が動いていなければ起動し、使えるようになるまで待つ |
 | `scripts/gen-versions-doc.sh [--check]` | `docs/versions.md` を作る（`--check` は一致の確認だけ） |
 | `scripts/lib/fetch-published.py <URL> <出力先>` | 公開済みのパッケージを取得する |
 
-ビルドとテストは、すべて対象 OS と同じ版のコンテナの中で行います（`ubuntu:24.04`、`almalinux:9`、`amazonlinux:2023`）。コンテナは毎回新しく作り、ビルド依存だけを入れます。GitHub Actions とクラウド環境は、同じスクリプトを使います。
+ビルドとテストは、すべて対象 OS と同じ版のコンテナの中で行います（`ubuntu:24.04`、`almalinux:9`、`amazonlinux:2023`）。コンテナは毎回新しく作り、ビルド依存だけを入れます。Amazon Linux 2023 のリポジトリはイメージの版に固定されるため、最新のリリースを見るように切り替えます（`scripts/container/al2023-latest.sh`）。GitHub Actions とクラウド環境は、同じスクリプトを使います。
 
 ## 3. 手元での実行
 
@@ -54,7 +55,7 @@
 セッションの始めに、準備用スクリプトが Docker を起動し、コンテナイメージを取得します。準備用スクリプトが動いていない場合は、Docker を起動します。
 
 ```bash
-docker info >/dev/null 2>&1 || (dockerd >/tmp/dockerd.log 2>&1 &)
+./scripts/start-docker.sh
 ```
 
 クラウド環境では、通信の中継の CA（`/root/.ccr/ca-bundle.crt`）があれば、スクリプトが自動でコンテナに渡します。
