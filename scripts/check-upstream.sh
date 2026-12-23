@@ -1,5 +1,5 @@
 #!/bin/bash
-# Detect new upstream releases and Ubuntu nginx ABI changes and update
+# Detect new upstream releases and nginx ABI changes of each OS and update
 # versions.env and docs/versions.md.
 #
 # Tracked lines: ModSecurity v2 2.9.x, v3 3.0.x, the nginx connector 1.x and
@@ -7,7 +7,10 @@
 # SHA-256 have been verified; the verified hash is written to versions.env.
 #
 # Usage: scripts/check-upstream.sh
-# Prints "changed=true" or "changed=false" on the last line.
+# Prints "changed=true" or "changed=false" on the last line. Exits with an
+# error, without that line, when Docker is not available, an OS image cannot be
+# refreshed or the nginx ABI of an OS cannot be read. versions.env may then be
+# partly updated; discard it.
 set -euo pipefail
 . "$(dirname "$0")/lib/common.sh"
 ENV=$ROOT/versions.env
@@ -22,6 +25,27 @@ changed=false
 set_var() {
     sed -i "s|^$1=.*|$1=$2|" "$ENV"
 }
+
+# Get the current image of an OS from the official mirror. A cached image is not
+# enough: Amazon Linux pins its package repositories to the image release, so an
+# old image hides newer nginx packages.
+refresh_image() {
+    local image=$1 mirror=$2 i
+    for i in 1 2 3; do
+        if docker pull -q "$mirror" >/dev/null; then
+            docker tag "$mirror" "$image"
+            return 0
+        fi
+        sleep $((i * 5))
+    done
+    echo "cannot pull the OS image: $mirror" >&2
+    return 1
+}
+
+docker info >/dev/null 2>&1 || { echo "Docker is not available" >&2; exit 1; }
+refresh_image "$IMAGE_UBUNTU" public.ecr.aws/docker/library/ubuntu:24.04
+refresh_image "$IMAGE_ALMA" public.ecr.aws/docker/library/almalinux:9
+refresh_image "$IMAGE_AL2023" public.ecr.aws/amazonlinux/amazonlinux:2023
 
 latest_tag() {
     git ls-remote --tags --refs "https://github.com/$1.git" | awk -F/ '{print $3}' \
@@ -119,7 +143,8 @@ abi_changed=false
 abi=$(docker run --rm "$IMAGE_UBUNTU" bash -c \
     'apt-get -o Acquire::Retries=5 update -qq >/dev/null 2>&1 && apt-cache show "nginx=$(apt-cache policy nginx | awk "/Candidate:/{print \$2}")"' \
     | grep -oE 'nginx-abi-[0-9.]+-[0-9]+' | head -1 || true)
-if [ -n "$abi" ] && [ "$abi" != "$UBUNTU_NGINX_ABI" ]; then
+[ -n "$abi" ] || { echo "cannot read the nginx ABI: $IMAGE_UBUNTU" >&2; exit 1; }
+if [ "$abi" != "$UBUNTU_NGINX_ABI" ]; then
     set_var UBUNTU_NGINX_ABI "$abi"
     echo "UBUNTU_NGINX_ABI: $UBUNTU_NGINX_ABI -> $abi"
     abi_changed=true
@@ -132,7 +157,8 @@ for target in ALMA9:"$IMAGE_ALMA" AL2023:"$IMAGE_AL2023"; do
          dnf -q repoquery --provides nginx-core nginx 2>/dev/null' \
         | sed -n 's/^nginx(abi) = //p' | sort -V | tail -1 || true)
     current=$(grep "^$var=" "$ENV" | cut -d= -f2)
-    if [ -n "$abi" ] && [ "$abi" != "$current" ]; then
+    [ -n "$abi" ] || { echo "cannot read the nginx ABI: $image" >&2; exit 1; }
+    if [ "$abi" != "$current" ]; then
         set_var "$var" "$abi"
         echo "$var: $current -> $abi"
         abi_changed=true

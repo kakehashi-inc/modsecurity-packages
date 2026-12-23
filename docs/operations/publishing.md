@@ -51,7 +51,7 @@ curl -fsSL https://kakehashi-inc.github.io/modsecurity-packages/ubuntu/dists/nob
 
 ### 上流の定期の検知
 
-[upstream-check.md](upstream-check.md) の4章のとおり、検知専用のセッションに依頼します。新しい版がなければ何もコミットしません。
+[upstream-check.md](upstream-check.md) の5章のとおり、検知専用のセッションに依頼します。新しい版がなければ何もコミットしません。
 
 ## 5. 版の決まり方
 

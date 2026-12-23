@@ -40,14 +40,18 @@ Web サーバの応答を go-ftw が読めず、実行全体が止まってし�
 
 | 組み合わせ | 実行したテスト | 不一致 | 内容 |
 |---|---|---|---|
-| ubuntu-apache | 4987 | 0 | なし |
-| ubuntu-nginx | 4987 | 1 | `920100-4` |
-| almalinux9-apache | 4987 | 0 | なし |
-| almalinux9-nginx | 4984（3件を実行から除外） | 5 | `920100-4`、`920181-1`、`920430-6`、`920430-7`、`920430-10` |
-| amazonlinux2023-apache | 4987 | 0 | なし |
-| amazonlinux2023-nginx | 4987 | 0 | なし |
+| ubuntu-apache | 5171 | 1 | `932120-7` |
+| ubuntu-nginx | 5171 | 1 | `920100-4` |
+| almalinux9-apache | 5171 | 1 | `932120-7` |
+| almalinux9-nginx | 5168（3件を実行から除外） | 5 | `920100-4`、`920181-1`、`920430-6`、`920430-7`、`920430-10` |
+| amazonlinux2023-apache | 5171 | 1 | `932120-7` |
+| amazonlinux2023-nginx | 5171 | 0 | なし |
 
-どれも nginx 本体の版の違いによるもので、ModSecurity と CRS の動作の問題ではありません。
+nginx の不一致は nginx 本体の版の違い、Apache の不一致は公式の既知の差分の定義が前提とする ModSecurity の版の違いによるもので、ModSecurity と CRS の動作の問題ではありません。
+
+### 932120-7（ubuntu-apache、almalinux9-apache、amazonlinux2023-apache）
+
+XML の属性の値の検査を無効にしたとき（CRS の既定の動作）に、属性の中の攻撃の文字列をルール `932120` が検知しないことを確認するテストです。公式の既知の差分の定義は、検査を無効にする指定（`ctl:ruleRemoveTargetByTag`）が効かない ModSecurity 2.9.14 より前の動作に合わせ、検知されることを期待しています。このリポジトリの ModSecurity v2 では指定が効き、元のテストの期待どおり検知されません。
 
 ### 920100-4（ubuntu-nginx、almalinux9-nginx）
 
