@@ -1,3 +1,4 @@
 # Known mismatches of the CRS regression tests on Ubuntu 24.04 Apache (ModSecurity v2),
 # after applying the official overrides file.
 # Format: <test-id>  # reason
+932120-7  # the httpd overrides file expects ModSecurity before 2.9.14, where ctl:ruleRemoveTargetByTag is not applied
